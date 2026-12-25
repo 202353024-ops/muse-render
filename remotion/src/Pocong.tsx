@@ -6,7 +6,7 @@ import * as THREE from "three";
 import "@fontsource/montserrat/800.css";
 
 export const FPS = 30;
-export const DURATION_FRAMES = 1248; // 41.6 s V2 (voice 40.22 + 0.4 head + tail)
+export const DURATION_FRAMES = 1188; // 39.6 s V3 (voice akhir Mamang Ghufron + tail)
 const INK = "#1d1420";
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
@@ -185,7 +185,7 @@ function longHairBeard(c: CanvasRenderingContext2D, front: boolean) {
     c.save(); c.clip();
     for (let i = 0; i < 30; i++) {
       const x = 262 + rnd(i + 9) * 116;
-      c.strokeStyle = i % 3 === 0 ? "#9a9aa2" : "#171317"; c.lineWidth = 4;
+      c.strokeStyle = i % 2 === 0 ? "#a8a8b0" : "#2a2428"; c.lineWidth = 4;
       c.beginPath(); c.moveTo(x, 360); c.quadraticCurveTo(x + (rnd(i) - 0.5) * 22, 480, 320 + (x - 320) * 0.3, 600); c.stroke();
     }
     c.restore();
@@ -280,12 +280,26 @@ function drawChar(kind: Kind, expr: Expr, blink: boolean, armL: number, armR: nu
     legs(c, "#e3e6ec", 0, skin); // white cloth still tied round legs
     c.strokeStyle = "#8a6f4d"; c.lineWidth = 10;
     c.beginPath(); c.moveTo(252, 706); c.quadraticCurveTo(320, 722, 388, 706); c.stroke();
-    torso(c, "#2563a8");
-    arm(c, 246, 428, armL, 196, skin, "#2563a8");
-    arm(c, 394, 428, armR, 196, skin, "#2563a8");
+    torso(c, "#17171d", (cc) => { // white shirt inside open black jacket (photo)
+      cc.fillStyle = "#f2f0ea";
+      cc.beginPath(); cc.moveTo(282, 386); cc.lineTo(358, 386); cc.lineTo(372, 640); cc.lineTo(268, 640); cc.closePath(); cc.fill();
+      cc.fillStyle = "rgba(120,120,130,.35)"; cc.fillRect(314, 400, 5, 235);
+      cc.strokeStyle = "#3c3c46"; cc.lineWidth = 8;
+      cc.beginPath(); cc.moveTo(282, 386); cc.lineTo(268, 640); cc.moveTo(358, 386); cc.lineTo(372, 640); cc.stroke();
+    });
+    arm(c, 246, 428, armL, 196, skin, "#17171d");
+    arm(c, 394, 428, armR, 196, skin, "#17171d");
     beanHead(c, "#dfa878");
     longHairBeard(c, true);
     headwrap(c);
+    // sunken cheeks + eye shadow + nose line (photo elder, bean version)
+    c.fillStyle = "rgba(112,66,40,.34)";
+    for (const s2 of [-1, 1]) {
+      c.beginPath(); c.ellipse(320 + s2 * 74, 244, 46, 30, 0, 0, 7); c.fill();
+      c.beginPath(); c.ellipse(320 + s2 * 104, 318, 30, 52, s2 * 0.35, 0, 7); c.fill();
+    }
+    c.strokeStyle = "rgba(120,74,44,.8)"; c.lineWidth = 6; c.lineCap = "round";
+    c.beginPath(); c.moveTo(320, 248); c.quadraticCurveTo(310, 292, 322, 306); c.stroke();
     // wrinkles
     c.strokeStyle = "rgba(120,74,44,.65)"; c.lineWidth = 5; c.lineCap = "round";
     for (const s of [-1, 1]) { c.beginPath(); c.moveTo(320 + s * 96, 286); c.quadraticCurveTo(320 + s * 112, 308, 320 + s * 100, 330); c.stroke(); }
@@ -347,8 +361,9 @@ function drawChar(kind: Kind, expr: Expr, blink: boolean, armL: number, armR: nu
       c.lineWidth = 9; c.strokeStyle = INK; c.stroke();
     }
     if (kind === "sonto") {
-      c.fillStyle = "#3f5a34"; c.beginPath(); c.roundRect(210, 74, 220, 92, 30); c.fill();
+      c.fillStyle = "#3f5a34"; c.beginPath(); c.roundRect(218, 70, 204, 96, 34); c.fill();
       c.lineWidth = 10; c.strokeStyle = INK; c.stroke();
+      c.fillStyle = "#33482a"; c.beginPath(); c.roundRect(196, 152, 248, 30, 15); c.fill(); c.stroke(); // clean brim, no antenna
       c.fillStyle = "#f0f0ee"; // long white mustache
       for (const s of [-1, 1]) {
         c.beginPath(); c.moveTo(320, 308);
@@ -378,9 +393,18 @@ function drawChar(kind: Kind, expr: Expr, blink: boolean, armL: number, armR: nu
     if (kind === "tiara") { // phone held up center
       c.fillStyle = "#14161c"; c.beginPath(); c.roundRect(272, 268, 96, 168, 16); c.fill();
       c.lineWidth = 8; c.strokeStyle = INK; c.stroke();
-      c.fillStyle = "#232833"; c.beginPath(); c.roundRect(284, 284, 72, 118, 8); c.fill();
-      c.fillStyle = "#e83a3a"; c.beginPath(); c.arc(320, 302, 8, 0, 7); c.fill();
-      c.fillStyle = "#3a4a63"; c.beginPath(); c.arc(300, 336, 11, 0, 7); c.arc(340, 336, 11, 0, 7); c.fill();
+      c.fillStyle = "#0d1c33"; c.beginPath(); c.roundRect(284, 284, 72, 118, 8); c.fill();
+      c.save(); c.beginPath(); c.roundRect(284, 284, 72, 118, 8); c.clip();
+      c.fillStyle = "#e8e2c8"; c.beginPath(); c.arc(306, 306, 11, 0, 7); c.fill(); // moon in frame
+      c.fillStyle = "#1d4a2a"; c.fillRect(284, 356, 72, 46); // grass
+      c.save(); c.translate(322, 356); c.rotate(-1.05); // same fallen pocong she records
+      c.fillStyle = "#aeb6c2"; c.beginPath(); c.roundRect(-15, -44, 30, 88, 14); c.fill();
+      c.lineWidth = 4; c.strokeStyle = INK; c.stroke();
+      c.fillStyle = "#8a6f4d"; for (const yy of [-18, 8, 32]) c.fillRect(-15, yy, 30, 5);
+      c.fillStyle = "#14101c"; c.beginPath(); c.ellipse(0, -30, 9, 11, 0, 0, 7); c.fill();
+      c.fillStyle = "#e02323"; c.beginPath(); c.arc(-4, -31, 2.4, 0, 7); c.arc(4, -31, 2.4, 0, 7); c.fill();
+      c.restore(); c.restore();
+      c.fillStyle = "#e83a3a"; c.beginPath(); c.arc(344, 298, 6, 0, 7); c.fill();
     }
     if (kind === "sonto") { // cane in left hand
       c.strokeStyle = "#6b4a2c"; c.lineWidth = 13; c.lineCap = "round";
@@ -598,6 +622,8 @@ const SHOTS: Shot[] = [
     cast: { margo: { x: -1.45, z: 1.0, x2: -1.32, z2: 1.35, h: 2.85, expr: "grim", armR: 1.5 },
       dimas: { x: 0.35, z: 1.0, x2: 0.3, z2: 1.35, h: 2.8, expr: "grim" },
       tiara: { x: 1.7, z: 0.95, x2: 1.6, z2: 1.25, h: 2.65, expr: "worried", armL: 0.95, armR: -0.95 },
+      jumino: { x: -2.24, z: 0.35, h: 2.45, expr: "fear", armR: 1.25 },
+      sonto: { x: 2.34, z: 0.3, h: 2.4, expr: "fear" },
       pocong: { x: 0.9, z: 3.3, y: 0.34, h: 3.1, expr: "worried", rotX: -1.08, lean: 0.66 } } },
   // Jumino menyusul, flashlight
   { a: 18.9, b: 20.4, pos: [-0.5, 1.8, 7.4], pos2: [-0.6, 1.76, 7.1], look: [-1.1, 1.35, 0.8], look2: [-1.05, 1.34, 0.85], fov: 46,
@@ -631,22 +657,25 @@ const SHOTS: Shot[] = [
   { a: 32.5, b: 34.9, pos: [0.2, 1.9, 8.0], pos2: [0.15, 1.86, 7.7], look: [0.1, 1.45, 0.8], look2: [0.1, 1.46, 0.8], fov: 47,
     cast: { pocong: { x: -0.55, z: 0.85, h: 3.05, expr: "fear" },
       margo: { x: 1.15, z: 1.0, h: 2.9, expr: "angry", armL: -2.2, armR: 1.6 },
-      dimas: { x: 0.35, z: 0.35, h: 2.55, expr: "grim" } } },
+      dimas: { x: 0.35, z: 0.35, h: 2.55, expr: "grim" },
+      jumino: { x: -2.28, z: 0.3, h: 2.4, expr: "fear", armR: 1.25 },
+      tiara: { x: 2.22, z: 0.35, h: 2.5, expr: "worried", armL: 0.95, armR: -0.95 },
+      sonto: { x: -1.65, z: 0.2, h: 2.35, expr: "fear" } } },
   // cloth lifted/flying, reveal begins
-  { a: 34.9, b: 36.2, pos: [0.3, 1.85, 7.6], pos2: [0.35, 1.82, 7.35], look: [0.3, 1.5, 0.8], look2: [0.45, 1.5, 0.8], fov: 46,
-    cast: { margo: { x: -1.5, z: 1.0, h: 2.85, expr: "angry", armL: -2.6, armR: 2.2 },
-      kakek: { x: 0.75, z: 0.85, h: 2.85, expr: "shock", armL: -2.5, armR: 2.5 } } },
+  { a: 34.9, b: 35.9, pos: [0.3, 1.85, 7.6], pos2: [0.35, 1.82, 7.35], look: [0.3, 1.5, 0.8], look2: [0.45, 1.5, 0.8], fov: 46,
+    cast: { margo: { x: -1.18, z: 1.0, h: 2.85, expr: "angry", armL: -2.6, armR: 2.2 },
+      kakek: { x: 0.85, z: 0.85, h: 2.85, expr: "shock", armL: -2.5, armR: 2.5 } } },
   // bukan hantu! kakek CU hands to head
-  { a: 36.2, b: 37.4, pos: [0.35, 1.85, 5.4], pos2: [0.35, 1.82, 5.2], look: [0.3, 1.55, 0.7], look2: [0.3, 1.55, 0.7], fov: 45,
+  { a: 35.9, b: 37.0, pos: [0.35, 1.85, 5.4], pos2: [0.35, 1.82, 5.2], look: [0.3, 1.55, 0.7], look2: [0.3, 1.55, 0.7], fov: 45,
     cast: { kakek: { x: 0.3, z: 0.7, h: 3.1, expr: "shock", armL: -2.75, armR: 2.75 } } },
   // very wide group line
-  { a: 37.4, b: 41.6, pos: [0, 2.3, 10.7], pos2: [0, 2.24, 10.35], look: [0, 1.25, 0.2], look2: [0, 1.24, 0.2], fov: 49,
-    cast: { jumino: { x: -2.95, z: 0.2, h: 2.55, expr: "shock", armR: 1.25 },
-      margo: { x: -1.9, z: 0.25, h: 2.75, expr: "shock", armL: -2.3, armR: 2.3 },
-      kakek: { x: -0.5, z: 0.3, h: 2.8, expr: "shock", armL: -2.5, armR: 2.5 },
-      dimas: { x: 0.9, z: 0.25, h: 2.7, expr: "shock", armL: -2.4, armR: 2.4 },
-      sonto: { x: 1.95, z: 0.1, h: 2.5, expr: "shock", armL: -2.4, armR: 2.4 },
-      tiara: { x: 2.95, z: 0.25, h: 2.65, expr: "shock", armL: 0.95, armR: -0.95 } } },
+  { a: 37.0, b: 39.6, pos: [0, 2.45, 12.6], pos2: [0, 2.38, 12.2], look: [0, 1.25, 0.2], look2: [0, 1.24, 0.2], fov: 49,
+    cast: { jumino: { x: -2.58, z: 0.2, h: 2.55, expr: "shock", armR: 1.25 },
+      margo: { x: -1.62, z: 0.25, h: 2.75, expr: "shock", armL: -2.3, armR: 2.3 },
+      kakek: { x: -0.42, z: 0.3, h: 2.8, expr: "shock", armL: -2.5, armR: 2.5 },
+      dimas: { x: 0.78, z: 0.25, h: 2.7, expr: "shock", armL: -2.4, armR: 2.4 },
+      sonto: { x: 1.72, z: 0.1, h: 2.5, expr: "shock", armL: -2.4, armR: 2.4 },
+      tiara: { x: 2.58, z: 0.25, h: 2.65, expr: "shock", armL: 0.95, armR: -0.95 } } },
 ];
 function camAt(t: number) {
   const s = SHOTS.find((sh) => t >= sh.a && t < sh.b) ?? SHOTS[SHOTS.length - 1];
@@ -700,15 +729,15 @@ const CAPS: [number, string][] = [
   [28.43, "Ketika pocong itu"], [29.69, "mencoba bangkit lagi,"],
   [31.13, "Pak Margo langsung"], [31.99, "menghampirinya dan menarik"],
   [33.45, "kain putih"], [34.01, "yang membungkus tubuhnya."],
-  [35.29, "Dan ternyata..."], [36.39, "bukan hantu!"], [37.57, "Melainkan seorang kakek"],
-  [38.83, "yang sedang menyamar"], [39.87, "menjadi pocong."],
+  [35.29, "Dan ternyata"], [35.91, "bukan hantu,"], [36.71, "melainkan"],
+  [37.31, "MAMANG GHUFRON!"],
 ];
 const KEYRED = new Set(["bruk!", "pocong", "hantu!"]);
-const KEYYEL = new Set(["kompor!", "ponselnya.", "kakek"]);
+const KEYYEL = new Set(["kompor!", "ponselnya.", "mamang", "ghufron!"]);
 function Captions({ t }: { t: number }) {
   let idx = -1;
   CAPS.forEach(([a], i) => { if (t >= a) idx = i; });
-  if (idx < 0 || t > 41.2) return null;
+  if (idx < 0 || t > 39.3) return null;
   const [a, text] = CAPS[idx];
   const pop = 0.92 + 0.08 * easeOut(seg(t, a, a + 0.14));
   const big = /BRUK|KOMPOR|hantu/.test(text);
@@ -795,10 +824,17 @@ export const PocongKakek: React.FC = () => {
             <meshStandardMaterial color="#b9c1cd" roughness={0.95} side={THREE.DoubleSide} />
           </mesh>
         ) : null}
-        {t >= 35.2 ? (
-          <mesh position={[2.0, 0.14, 1.85]} rotation={[-Math.PI / 2 + 0.3, 0, 0.7]} scale={[1.25, 1.6, 1]}>
-            <planeGeometry args={[1.25, 1.6]} />
-            <meshStandardMaterial color="#aab3c0" roughness={0.95} side={THREE.DoubleSide} />
+        {t >= 35.2 && t < 37.0 ? (
+          // the SAME pulled cloth, now a bundle in Margo's hand (no second pocong/cloth)
+          <mesh position={[-1.72, 1.5, 1.08]} rotation={[0.15, 0.35, 0.25]}>
+            <planeGeometry args={[0.72, 1.05]} />
+            <meshStandardMaterial color="#b9c1cd" roughness={0.95} side={THREE.DoubleSide} />
+          </mesh>
+        ) : null}
+        {t >= 37.0 ? (
+          <mesh position={[-2.08, 1.25, 0.32]} rotation={[0.15, 0.35, 0.25]}>
+            <planeGeometry args={[0.66, 0.95]} />
+            <meshStandardMaterial color="#b9c1cd" roughness={0.95} side={THREE.DoubleSide} />
           </mesh>
         ) : null}
         {/* dust puffs at Sonto feet while running */}
