@@ -2028,7 +2028,7 @@ const M = (x: number, y: number, z: number): V3t => [MX + x, y, z];
 const SHOTS: Shot[] = [
   { a: 0, b: 1.6, p0: E(1.35, 1.7, 5), p1: E(1.2, 1.78, 4.7), l0: E(-0.05, 2.05, 0.9), l1: E(-0.02, 2.1, 0.9), fov: 42, fov1: 43.5, roll: 0.0110, roll1: 0.0145 }, // hook CU wajah+prop low-angle
   { a: 1.6, b: 2.5, p0: E(-6.8, 5.6, 11.5), p1: E(-6.45, 5.35, 11.1), l0: E(0.6, 1.7, 0), l1: E(0.65, 1.72, 0), fov: 45, fov1: 44, roll: 0.0145, roll1: 0.0101 }, // wide gang high-angle
-  { a: 2.5, b: 3.4, p0: E(-4.6, 2.7, 6.4), p1: E(-4.8, 2.6, 6.0), l0: E(-7.6, 1.9, -3.2), l1: E(-7.65, 1.88, -3.2), fov: 44, fov1: 44, roll: 0.0101, roll1: 0.0078 }, // insert warung
+  { a: 2.5, b: 3.4, p0: E(-5.6, 3.4, 9.6), p1: E(-5.4, 3.3, 9.25), l0: E(-0.6, 1.75, 0.4), l1: E(-0.58, 1.73, 0.4), fov: 44, fov1: 44, roll: 0.0101, roll1: 0.0078 }, // insert warung
   { a: 3.4, b: 5.2, p0: E(4.6, 1.5, 7.6), p1: E(4.3, 1.7, 7.1), l0: E(0, 2, 0.85), l1: E(0, 2.05, 0.85), fov: 44, fov1: 42.5, roll: 0.0078, roll1: 0.0127 }, // naik bangku medium low
   { a: 5.2, b: 6.8, p0: E(-3.6, 2.6, 6.2), p1: E(-3.45, 2.52, 5.9), l0: E(-0.55, 2.45, 1.05), l1: E(-0.56, 2.43, 1.05), fov: 41, fov1: 41, roll: 0.0127, roll1: 0.0138 }, // insert palu Bumi
   { a: 6.8, b: 8.2, p0: E(3.6, 2.7, 6.3), p1: E(3.45, 2.62, 6.0), l0: E(0.55, 2.5, 1.05), l1: E(0.56, 2.48, 1.05), fov: 41, fov1: 42, roll: 0.0138, roll1: 0.0086 }, // insert bulu Bumi
@@ -2319,6 +2319,7 @@ export const V7: React.FC = () => {
   // touch the stool, no floating).
   const climb = smooth(seg(t, 3.4, 4.6)); // onto stool
   const bimoY = 0.2 + climb * 0.58;
+  const bimoZ = 1.58 - climb * 0.42; // in front of bench, steps back onto it
   const bimoExpr: Expr =
     t < 1.6 ? "wonder" : t < 8.2 ? "curious" : t < 9.6 ? "determined" : t < 10.45 ? "panic" :
     t < 12.4 ? "shock" : t < 17.2 ? "awe" : t < 20.6 ? "think" : t < 24.2 ? "curious" :
@@ -2376,7 +2377,7 @@ export const V7: React.FC = () => {
   const featherFall = easeOut(seg(t, 9.6, 27.5));
   const featherEY = t < 27.5 ? lerp(2.86, 1.3, featherFall) : lerp(1.3, 0.733, Math.pow(smooth(seg(t, 27.5, 29.2)), 2.0));
   const featherERotY = t < 27.5 ? Math.sin(t * 1.25) * 0.6 : lerp(Math.sin(27.5 * 1.25) * 0.6, 0.2, smooth(seg(t, 27.5, 29.2)));
-  const featherEX = 1.62 + Math.sin(t * 1.55) * 0.3 * seg(t, 9.6, 10.6) * (t < 27.5 ? 1 - featherFall * 0.6 : 0.1) + smooth(seg(t, 27.5, 29.2)) * 0.4;
+  const featherEX = 1.38 + Math.sin(t * 1.55) * 0.3 * seg(t, 9.6, 10.6) * (t < 27.5 ? 1 - featherFall * 0.6 : 0.1) + smooth(seg(t, 27.5, 29.2)) * 0.4;
   const featherERotZ = t < 28.0 ? Math.sin(t * 1.85) * 0.4 : lerp(Math.sin(28.0 * 1.85) * 0.4, 1.42, smooth(seg(t, 28.0, 29.2)));
 
   // Moon acting: walk 42.8-44.6, holding both props from 44.6
@@ -2457,7 +2458,7 @@ export const V7: React.FC = () => {
   const flyAngles = poseAnglesAt(flySched, t, 0.6);
   // Actor transforms shared by the card, the prop anchor and the grip
   // overlay — one source of truth, so they cannot disagree.
-  const earthOpts = { p: [0, bimoY, 1.16] as V3t, h: 2.86, camX: cam.pos[0], camZ: cam.pos[2],
+  const earthOpts = { p: [0, bimoY, bimoZ] as V3t, h: 2.86, camX: cam.pos[0], camZ: cam.pos[2],
     bob: Math.sin(t * 1.9) * 0.008, lean: t >= 31.0 && t < 35.9 ? -0.07 : 0, squash: bimoSquash };
   const endOpts = { p: [-1.02, 0.2, 1.0] as V3t, h: 2.86, camX: cam.pos[0], camZ: cam.pos[2],
     bob: Math.sin(t * 1.9) * 0.008, lean: 0, squash: bimoSquash };
@@ -2523,7 +2524,7 @@ export const V7: React.FC = () => {
           <Actor outfit="shirt"
             expr={t >= 82.8 ? (t < 85.6 ? "touched" : "happy") : bimoExpr}
             pose={t >= 82.8 ? endPose : bimoPose} angles={t >= 82.8 ? endAngles : bimoAngles}
-            p={t >= 82.8 ? [-1.02, 0.2, 1.0] : [0, bimoY, 1.16]}
+            p={t >= 82.8 ? [-1.02, 0.2, 1.0] : [0, bimoY, bimoZ]}
             h={2.86} camX={cam.pos[0]} camZ={cam.pos[2]} blink={blink}
             holdL=""
             holdR=""
@@ -2567,13 +2568,13 @@ export const V7: React.FC = () => {
                 <GripHand hand={earthHandR} camX={cam.pos[0]} camZ={cam.pos[2]} rotZ={fRot[2]} />
               </>);
             })() : (<>
-              <Hammer3D p={[lerp(earthHammerRel[0], -1.9, easeOut(hFall)), hammerEY, lerp(earthHammerRel[2], 1.62, easeOut(hFall))]} rot={[0.15, -0.32, hammerERotZ]} s={0.78} />
-              <Feather3D p={[featherEX, featherEY, lerp(earthFeatherRel[2], 1.35, easeOut(seg(t, 9.6, 14)))]} rot={[0.12, featherERotY, featherERotZ]} s={1.0} />
+              <Hammer3D p={[lerp(earthHammerRel[0], -1.62, easeOut(hFall)), hammerEY, lerp(earthHammerRel[2], 1.62, easeOut(hFall))]} rot={[0.15, -0.32, hammerERotZ]} s={0.78} />
+              <Feather3D p={[featherEX, featherEY, lerp(earthFeatherRel[2], 0.15, easeOut(seg(t, 9.6, 14)))]} rot={[0.12, featherERotY, featherERotZ]} s={1.0} />
             </>)}
-            {t > 10.4 ? <mesh position={[-1.55, 0.345, 1.62]} rotation={[-Math.PI / 2, 0, 0.35]} scale={[2.6, 1, 1]}><circleGeometry args={[0.42, 24]} /><meshBasicMaterial color="#100c1c" transparent opacity={0.34 * seg(t, 10.4, 10.9)} depthWrite={false} /></mesh> : null}
-            {t > 28.9 ? <mesh position={[2.0, 0.345, 1.35]} rotation={[-Math.PI / 2, 0, -0.3]} scale={[2.4, 1, 1]}><circleGeometry args={[0.4, 24]} /><meshBasicMaterial color="#100c1c" transparent opacity={0.3 * seg(t, 28.9, 29.4)} depthWrite={false} /></mesh> : null}
-            <Dust p={[-1.9, 0.35, 1.62]} u={seg(t, 10.45, 11.35)} col="#cbb59a" n={13} />
-            <Dust p={[2.05, 0.35, 1.35]} u={seg(t, 28.98, 29.88)} col="#cbb59a" n={12} />
+            {t > 10.4 ? <mesh position={[-1.3, 0.345, 1.62]} rotation={[-Math.PI / 2, 0, 0.35]} scale={[2.6, 1, 1]}><circleGeometry args={[0.42, 24]} /><meshBasicMaterial color="#100c1c" transparent opacity={0.34 * seg(t, 10.4, 10.9)} depthWrite={false} /></mesh> : null}
+            {t > 28.9 ? <mesh position={[1.78, 0.345, 0.15]} rotation={[-Math.PI / 2, 0, -0.3]} scale={[2.4, 1, 1]}><circleGeometry args={[0.4, 24]} /><meshBasicMaterial color="#100c1c" transparent opacity={0.3 * seg(t, 28.9, 29.4)} depthWrite={false} /></mesh> : null}
+            <Dust p={[-1.62, 0.35, 1.62]} u={seg(t, 10.45, 11.35)} col="#cbb59a" n={13} />
+            <Dust p={[1.82, 0.35, 0.15]} u={seg(t, 28.98, 29.88)} col="#cbb59a" n={12} />
           </>
         ) : null}
         {t >= 82.8 && t < 85.6 ? (<>
