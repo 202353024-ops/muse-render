@@ -5,8 +5,312 @@ on:
     inputs:
       mode:
         description: "proof (4 chunk x 90 frame) atau full (12 chunk, 2745 frame)"
+        type: choicename: render
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "proof (4 chunk x 90 frame) atau full (12 chunk, 2745 frame)"
         type: choice
         options: [proof, full]
+        default: proof
+  push:
+    paths:
+      - render-request.json
+
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      chunks: ${{ steps.plan.outputs.chunks }}
+      audio_offset: ${{ steps.plan.outputs.audio_offset }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          INPUT_MODE: ${{ inputs.mode }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          mode = os.environ.get("INPUT_MODE") or ""
+          if not mode:
+              mode = json.load(open("render-request.json")).get("mode", "proof")
+          if mode == "full":
+              ranges = [(0,228),(229,457),(458,686),(687,915),(916,1144),(1145,1373),
+                        (1374,1602),(1603,1831),(1832,2060),(2061,2289),(2290,2518),(2519,2744)]
+              offset = 0
+          else:
+              mode = "proof"
+              # Segmen tersulit (Bumi wide) 360 frame, 4 chunk x 90 frame
+              ranges = [(1023,1112),(1113,1202),(1203,1292),(1293,1382)]
+              offset = 1023/30
+          matrix = {"include": [{"chunk": i+1, "frames": f"{a}-{b}"} for i,(a,b) in enumerate(ranges)]}
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"mode={mode}\n")
+              f.write(f"matrix={json.dumps(matrix)}\n")
+              f.write(f"chunks={len(ranges)}\n")
+              f.write(f"audio_offset={offset}\n")
+          print(mode, matrix, offset)
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: remotion/package-lock.json
+      - name: Install Chrome headless dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
+            libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
+            libgbm1 libasound2t64 libpango-1.0-0 libcairo2 libnss3 libnspr4 \
+            fonts-liberation ffmpeg
+      - name: Install dependencies
+        working-directory: remotion
+        run: npm ci
+      - name: Cache Remotion browser
+        uses: actions/cache@v4
+        with:
+          path: remotion/node_modules/.remotion
+          key: remotion-browser-${{ hashFiles('remotion/package-lock.json') }}
+      - name: Render chunk ${{ matrix.chunk }} (${{ matrix.frames }})
+        working-directory: remotion
+        run: |
+          time npx remotion render src/index.ts PaluBuluV7 \
+            ../chunk-${{ matrix.chunk }}.mp4 \
+            --codec=h264 --crf=18 \
+            --frames=${{ matrix.frames }} \
+            --concurrency=2 \
+            --timeout=180000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk }}
+          path: chunk-${{ matrix.chunk }}.mp4
+          retention-days: 7
+
+  stitch:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          merge-multiple: true
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Concatenate chunks and mux audio
+        env:
+          CHUNKS: ${{ needs.plan.outputs.chunks }}
+          MODE: ${{ needs.plan.outputs.mode }}
+          OFFSET: ${{ needs.plan.outputs.audio_offset }}
+        run: |
+          ls -lh chunk-*.mp4
+          for i in $(seq 1 "$CHUNKS"); do echo "file 'chunk-$i.mp4'"; done > list.txt
+          ffmpeg -v error -f concat -safe 0 -i list.txt -c copy silent.mp4
+          base64 -d audio/mix.m4a.b64 > mix.m4a
+          ffmpeg -v error -i silent.mp4 -ss "$OFFSET" -i mix.m4a \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k \
+            -shortest -movflags +faststart "render-$MODE.mp4"
+          ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries stream=width,height,r_frame_rate,nb_read_frames \
+            -show_entries format=duration,size -of default=noprint_wrappers=1 \
+            "render-$MODE.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render-${{ needs.plan.outputs.mode }}
+          path: render-${{ needs.plan.outputs.mode }}.mp4
+          retention-days: 7
+      - name: Publish release asset (public download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ needs.plan.outputs.mode }}
+        run: |
+          ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries stream=width,height,r_frame_rate,nb_read_frames,codec_name \
+            -show_entries stream=codec_name -show_entries format=duration,size \
+            -of json "render-$MODE.mp4" > probe.json
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height \
+            -of csv "render-$MODE.mp4" >> probe.json || true
+          ffmpeg -v error -y -i "render-$MODE.mp4" -vf "select='eq(n\,10)+eq(n\,180)+eq(n\,350)',tile=3x1" -frames:v 1 stills.jpg || true
+          TAG="render-$MODE-${{ github.run_id }}"
+          gh release create "$TAG" "render-$MODE.mp4" probe.json stills.jpg \
+            --title "Render $MODE run ${{ github.run_id }}" \
+            --notes "Otomatis dari workflow render mode $MODE."
+
+        options: [proof, full]name: render
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "proof (4 chunk x 90 frame) atau full (12 chunk, 2745 frame)"
+        type: choice
+        options: [proof, full]
+        default: proof
+  push:
+    paths:
+      - render-request.json
+
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      chunks: ${{ steps.plan.outputs.chunks }}
+      audio_offset: ${{ steps.plan.outputs.audio_offset }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          INPUT_MODE: ${{ inputs.mode }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          mode = os.environ.get("INPUT_MODE") or ""
+          if not mode:
+              mode = json.load(open("render-request.json")).get("mode", "proof")
+          if mode == "full":
+              ranges = [(0,228),(229,457),(458,686),(687,915),(916,1144),(1145,1373),
+                        (1374,1602),(1603,1831),(1832,2060),(2061,2289),(2290,2518),(2519,2744)]
+              offset = 0
+          else:
+              mode = "proof"
+              # Segmen tersulit (Bumi wide) 360 frame, 4 chunk x 90 frame
+              ranges = [(1023,1112),(1113,1202),(1203,1292),(1293,1382)]
+              offset = 1023/30
+          matrix = {"include": [{"chunk": i+1, "frames": f"{a}-{b}"} for i,(a,b) in enumerate(ranges)]}
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"mode={mode}\n")
+              f.write(f"matrix={json.dumps(matrix)}\n")
+              f.write(f"chunks={len(ranges)}\n")
+              f.write(f"audio_offset={offset}\n")
+          print(mode, matrix, offset)
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: remotion/package-lock.json
+      - name: Install Chrome headless dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
+            libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
+            libgbm1 libasound2t64 libpango-1.0-0 libcairo2 libnss3 libnspr4 \
+            fonts-liberation ffmpeg
+      - name: Install dependencies
+        working-directory: remotion
+        run: npm ci
+      - name: Cache Remotion browser
+        uses: actions/cache@v4
+        with:
+          path: remotion/node_modules/.remotion
+          key: remotion-browser-${{ hashFiles('remotion/package-lock.json') }}
+      - name: Render chunk ${{ matrix.chunk }} (${{ matrix.frames }})
+        working-directory: remotion
+        run: |
+          time npx remotion render src/index.ts PaluBuluV7 \
+            ../chunk-${{ matrix.chunk }}.mp4 \
+            --codec=h264 --crf=18 \
+            --frames=${{ matrix.frames }} \
+            --concurrency=2 \
+            --timeout=180000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk }}
+          path: chunk-${{ matrix.chunk }}.mp4
+          retention-days: 7
+
+  stitch:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          merge-multiple: true
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Concatenate chunks and mux audio
+        env:
+          CHUNKS: ${{ needs.plan.outputs.chunks }}
+          MODE: ${{ needs.plan.outputs.mode }}
+          OFFSET: ${{ needs.plan.outputs.audio_offset }}
+        run: |
+          ls -lh chunk-*.mp4
+          for i in $(seq 1 "$CHUNKS"); do echo "file 'chunk-$i.mp4'"; done > list.txt
+          ffmpeg -v error -f concat -safe 0 -i list.txt -c copy silent.mp4
+          base64 -d audio/mix.m4a.b64 > mix.m4a
+          ffmpeg -v error -i silent.mp4 -ss "$OFFSET" -i mix.m4a \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k \
+            -shortest -movflags +faststart "render-$MODE.mp4"
+          ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries stream=width,height,r_frame_rate,nb_read_frames \
+            -show_entries format=duration,size -of default=noprint_wrappers=1 \
+            "render-$MODE.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render-${{ needs.plan.outputs.mode }}
+          path: render-${{ needs.plan.outputs.mode }}.mp4
+          retention-days: 7
+      - name: Publish release asset (public download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ needs.plan.outputs.mode }}
+        run: |
+          ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries stream=width,height,r_frame_rate,nb_read_frames,codec_name \
+            -show_entries stream=codec_name -show_entries format=duration,size \
+            -of json "render-$MODE.mp4" > probe.json
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height \
+            -of csv "render-$MODE.mp4" >> probe.json || true
+          ffmpeg -v error -y -i "render-$MODE.mp4" -vf "select='eq(n\,10)+eq(n\,180)+eq(n\,350)',tile=3x1" -frames:v 1 stills.jpg || true
+          TAG="render-$MODE-${{ github.run_id }}"
+          gh release create "$TAG" "render-$MODE.mp4" probe.json stills.jpg \
+            --title "Render $MODE run ${{ github.run_id }}" \
+            --notes "Otomatis dari workflow render mode $MODE."
+
         default: proof
   push:
     paths:
