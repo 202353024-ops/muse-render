@@ -2028,26 +2028,26 @@ const M = (x: number, y: number, z: number): V3t => [MX + x, y, z];
 const SHOTS: Shot[] = [
   { a: 0, b: 1.6, p0: E(1.35, 1.7, 5), p1: E(1.2, 1.78, 4.7), l0: E(-0.05, 2.05, 0.9), l1: E(-0.02, 2.1, 0.9), fov: 42, fov1: 43.5, roll: 0.0110, roll1: 0.0145 }, // hook CU wajah+prop low-angle
   { a: 1.6, b: 2.5, p0: E(-6.8, 5.6, 11.5), p1: E(-6.45, 5.35, 11.1), l0: E(0.6, 1.7, 0), l1: E(0.65, 1.72, 0), fov: 45, fov1: 44, roll: 0.0145, roll1: 0.0101 }, // wide gang high-angle
-  { a: 2.5, b: 3.4, p0: E(-7.6, 2.25, 2.2), p1: E(-7.8, 2.2, 1.85), l0: E(-8.85, 2.05, -4.55), l1: E(-8.87, 2.03, -4.55), fov: 44, fov1: 44, roll: 0.0101, roll1: 0.0078 }, // insert warung
+  { a: 2.5, b: 3.4, p0: E(-4.6, 2.7, 6.4), p1: E(-4.8, 2.6, 6.0), l0: E(-7.6, 1.9, -3.2), l1: E(-7.65, 1.88, -3.2), fov: 44, fov1: 44, roll: 0.0101, roll1: 0.0078 }, // insert warung
   { a: 3.4, b: 5.2, p0: E(4.6, 1.5, 7.6), p1: E(4.3, 1.7, 7.1), l0: E(0, 2, 0.85), l1: E(0, 2.05, 0.85), fov: 44, fov1: 42.5, roll: 0.0078, roll1: 0.0127 }, // naik bangku medium low
-  { a: 5.2, b: 6.8, p0: E(-2.7, 2.5, 4.6), p1: E(-2.55, 2.42, 4.3), l0: E(-1.05, 2.55, 0.9), l1: E(-1.06, 2.53, 0.9), fov: 41, fov1: 41, roll: 0.0127, roll1: 0.0138 }, // insert palu Bumi
-  { a: 6.8, b: 8.2, p0: E(2.7, 2.6, 4.7), p1: E(2.55, 2.52, 4.4), l0: E(1.08, 2.6, 0.9), l1: E(1.09, 2.58, 0.9), fov: 41, fov1: 42, roll: 0.0138, roll1: 0.0086 }, // insert bulu Bumi
+  { a: 5.2, b: 6.8, p0: E(-3.6, 2.6, 6.2), p1: E(-3.45, 2.52, 5.9), l0: E(-0.55, 2.45, 1.05), l1: E(-0.56, 2.43, 1.05), fov: 41, fov1: 41, roll: 0.0127, roll1: 0.0138 }, // insert palu Bumi
+  { a: 6.8, b: 8.2, p0: E(3.6, 2.7, 6.3), p1: E(3.45, 2.62, 6.0), l0: E(0.55, 2.5, 1.05), l1: E(0.56, 2.48, 1.05), fov: 41, fov1: 42, roll: 0.0138, roll1: 0.0086 }, // insert bulu Bumi
   { a: 8.2, b: 9.2, p0: E(0.4, 2.2, 5.55), p1: E(0.3, 2.25, 5.2), l0: E(0, 2.55, 0.9), l1: E(0, 2.57, 0.9), fov: 42, fov1: 43, roll: 0.0086, roll1: 0.0088 }, // antisipasi CU
   { a: 9.2, b: 14, p0: E(3.4, 2.6, 8.6), p1: E(3, 1.5, 7.9), l0: E(0, 2.05, 0.95), l1: E(0, 0.95, 1.05), fov: 43, fov1: 42, roll: 0.0088, roll1: 0.0140 }, // DROP BUMI satu shot
   { a: 14, b: 15.8, p0: E(-1.9, 2.6, 5.4), p1: E(-1.75, 2.55, 5.05), l0: E(0.25, 2.45, 0.9), l1: E(0.28, 2.43, 0.9), fov: 42, fov1: 43.5, roll: 0.0140, roll1: 0.0124 }, // reaksi CU wonder
-  { a: 15.8, b: 17.2, p0: E(2.8, 7.8, 6.8), p1: E(2.5, 7.4, 6.4), l0: E(0.05, 0.6, 1.2), l1: E(0.07, 0.58, 1.2), fov: 45, fov1: 43.5, roll: 0.0124, roll1: 0.0076 }, // high-angle teras/bulu
+  { a: 15.8, b: 17.2, p0: E(3.4, 5.6, 7.6), p1: E(3.15, 5.3, 7.25), l0: E(0.05, 1.1, 1.2), l1: E(0.07, 1.08, 1.2), fov: 45, fov1: 43.5, roll: 0.0124, roll1: 0.0076 }, // high-angle teras/bulu
   { a: 17.2, b: 19, p0: E(-1.7, 2.75, 6), p1: E(-1.55, 2.68, 5.65), l0: E(0.35, 2.5, 0.85), l1: E(0.37, 2.48, 0.85), fov: 42, fov1: 42, roll: 0.0076, roll1: 0.0105 }, // dialog CU Bimo tanya
-  { a: 19, b: 20.6, p0: E(1.2, 2.6, 4.6), p1: E(1.35, 2.55, 4.35), l0: E(2.85, 2.2, -1), l1: E(2.84, 2.18, -1), fov: 42, fov1: 42, roll: 0.0105, roll1: 0.0145 }, // reaksi Kakek dengar
-  { a: 20.6, b: 22.4, p0: E(1.35, 2.55, 3.9), p1: E(1.5, 2.5, 3.65), l0: E(2.8, 2.25, -1), l1: E(2.79, 2.23, -1), fov: 42, fov1: 43.5, roll: 0.0145, roll1: 0.0106 }, // CU Kakek ketawa
+  { a: 19, b: 20.6, p0: E(1.2, 2.6, 4.6), p1: E(1.35, 2.55, 4.35), l0: E(2.6, 1.95, -0.45), l1: E(2.59, 1.93, -0.45), fov: 42, fov1: 42, roll: 0.0105, roll1: 0.0145 }, // reaksi Kakek dengar
+  { a: 20.6, b: 22.4, p0: E(1.35, 2.55, 3.9), p1: E(1.5, 2.5, 3.65), l0: E(2.58, 2.0, -0.45), l1: E(2.57, 1.98, -0.45), fov: 42, fov1: 43.5, roll: 0.0145, roll1: 0.0106 }, // CU Kakek ketawa
   { a: 22.4, b: 23.4, p0: E(-4.8, 2.9, 8.4), p1: E(-4.6, 2.85, 8.05), l0: E(1.1, 2.1, 0), l1: E(1.12, 2.08, 0), fov: 44, fov1: 43, roll: 0.0106, roll1: 0.0076 }, // two-shot gang
-  { a: 23.4, b: 24.2, p0: E(-3.8, 2.2, 9.8), p1: E(-3.6, 2.1, 9.45), l0: E(2.5, 0.4, 4.8), l1: E(2.52, 0.38, 4.8), fov: 43, fov1: 42, roll: 0.0076, roll1: 0.0123 }, // insert pantulan basah
+  { a: 23.4, b: 24.2, p0: E(-4.2, 2.8, 9.2), p1: E(-4.0, 2.7, 8.9), l0: E(0.9, 1.35, 1.6), l1: E(0.92, 1.33, 1.6), fov: 43, fov1: 42, roll: 0.0076, roll1: 0.0123 }, // insert pantulan basah
   { a: 24.2, b: 25.9, p0: E(-2.2, 2.7, 5.2), p1: E(-2.05, 2.65, 4.9), l0: E(-0.05, 2.5, 0.9), l1: E(-0.03, 2.48, 0.9), fov: 42, fov1: 41, roll: 0.0123, roll1: 0.0141 }, // CU Bimo mikir
   { a: 25.9, b: 27.8, p0: E(2.6, 1.9, 4.2), p1: E(2.45, 1.85, 3.95), l0: E(1.35, 1.45, 0.35), l1: E(1.37, 1.43, 0.35), fov: 41, fov1: 42, roll: 0.0141, roll1: 0.0090 }, // insert bulu melayang
   { a: 27.8, b: 29.8, p0: E(-1.2, 1.6, 5), p1: E(-1.05, 1.7, 4.7), l0: E(0.1, 2.6, 0.9), l1: E(0.12, 2.62, 0.9), fov: 42, fov1: 43.5, roll: 0.0090, roll1: 0.0085 }, // CU tanya low-angle
   { a: 29.8, b: 32.2, p0: E(-3.4, 1.7, 8.2), p1: E(-3.15, 1.85, 7.7), l0: E(1.9, 3.1, -0.9), l1: E(1.95, 3.2, -0.9), fov: 44, fov1: 43, roll: 0.0085, roll1: 0.0137 }, // Kakek nunjuk medium
   { a: 32.2, b: 34.1, p0: E(-2.2, 2.2, 8), p1: E(-2, 2.5, 7.6), l0: E(4.6, 6.8, -5.2), l1: E(4.85, 7.1, -5.45), fov: 43, fov1: 44, roll: 0.0137, roll1: 0.0129 }, // tilt insert Bulan
   { a: 34.1, b: 35.9, p0: E(4.9, 3.1, 8.8), p1: E(4.6, 3, 8.3), l0: E(1.2, 2.2, -0.2), l1: E(1.22, 2.18, -0.2), fov: 44, fov1: 42.5, roll: 0.0129, roll1: 0.0078 }, // two-shot dialog Bulan
-  { a: 35.9, b: 37.9, p0: E(1.5, 2.6, 4.4), p1: E(1.65, 2.55, 4.15), l0: E(2.82, 2.25, -1), l1: E(2.81, 2.23, -1), fov: 42, fov1: 43, roll: 0.0078, roll1: 0.0100 }, // CU Kakek touched
+  { a: 35.9, b: 37.9, p0: E(1.5, 2.6, 4.4), p1: E(1.65, 2.55, 4.15), l0: E(2.59, 2.0, -0.45), l1: E(2.58, 1.98, -0.45), fov: 42, fov1: 43, roll: 0.0078, roll1: 0.0100 }, // CU Kakek touched
   { a: 37.9, b: 38.8, p0: E(0.55, 2.9, 4.9), p1: E(0.35, 2.82, 4.35), l0: E(-0.05, 2.6, 0.85), l1: E(-0.05, 2.62, 0.85), fov: 43, fov1: 43, roll: 0.0100, roll1: 0.0144 }, // CU mata terpejam
   { a: 38.8, b: 42.8, p0: E(0.35, 2.82, 4.35), p1: E(-6.4, 2.2, 10.6), l0: E(-0.05, 2.62, 0.85), l1: E(-0.4, 1.9, -0.4), fov: 43, fov1: 44.5, roll: 0.0144, roll1: 0.0111 }, // TRANSISI satu shot (camAt khusus)
   { a: 42.8, b: 44.6, p0: M(-6.4, 2.2, 10.6), p1: M(-5.9, 2.35, 10), l0: M(-0.4, 1.9, -0.4), l1: M(-0.35, 1.92, -0.4), fov: 45, fov1: 43.5, roll: 0.0111, roll1: 0.0075 }, // jalan masuk wide lander
@@ -2057,7 +2057,7 @@ const SHOTS: Shot[] = [
   { a: 47.8, b: 49.3, p0: M(2.55, 2.25, 4.7), p1: M(2.4, 2.18, 4.35), l0: M(1.06, 2.05, 0.5), l1: M(1.08, 2.03, 0.5), fov: 41, fov1: 42.5, roll: 0.0094, roll1: 0.0081 }, // insert bulu Bulan
   { a: 49.3, b: 50.5, p0: M(2.9, 1.15, 7.6), p1: M(2.65, 1.3, 7.15), l0: M(0, 2.35, 0.15), l1: M(0, 2.37, 0.15), fov: 43, fov1: 41.5, roll: 0.0081, roll1: 0.0133 }, // hero low-angle dua prop
   { a: 50.5, b: 51.6, p0: M(-1.6, 2.35, 4.9), p1: M(-1.45, 2.3, 4.6), l0: M(0, 2, 0.1), l1: M(0, 2.02, 0.1), fov: 41, fov1: 42.5, roll: 0.0133, roll1: 0.0133 }, // CU jantung berdegup
-  { a: 51.6, b: 52.8, p0: M(3.4, 7.6, 6.2), p1: M(3.1, 7.2, 5.9), l0: M(0, 0.9, 0.5), l1: M(0, 0.88, 0.5), fov: 44, fov1: 44, roll: 0.0133, roll1: 0.0081 }, // top-down persiapan countdown
+  { a: 51.6, b: 52.8, p0: M(3.8, 5.4, 7.4), p1: M(3.55, 5.15, 7.1), l0: M(0, 1.25, 0.6), l1: M(0, 1.23, 0.6), fov: 44, fov1: 44, roll: 0.0133, roll1: 0.0081 }, // top-down persiapan countdown
   { a: 52.8, b: 62.6, p0: M(-3.3, 2.65, 10), p1: M(2.4, 1.12, 8.7), l0: M(0, 2.05, 0.65), l1: M(0, 0.62, 0.65), fov: 44, fov1: 42.5, roll: 0.0081, roll1: 0.0095 }, // DROP BULAN satu shot (camAt khusus)
   { a: 62.6, b: 63.8, p0: M(-1.7, 2.6, 5), p1: M(-1.55, 2.55, 4.7), l0: M(0, 2.3, 0.1), l1: M(0, 2.28, 0.1), fov: 42, fov1: 43.5, roll: 0.0095, roll1: 0.0143 }, // reaksi shock CU
   { a: 63.8, b: 65.4, p0: M(0.4, 5.6, 4.6), p1: M(0.25, 5.3, 4.35), l0: M(0, 0.25, 0.82), l1: M(0, 0.23, 0.82), fov: 44, fov1: 43, roll: 0.0143, roll1: 0.0117 }, // insert top-down prop mendarat
@@ -2078,7 +2078,7 @@ const SHOTS: Shot[] = [
   { a: 85.6, b: 87, p0: E(-2.5, 1.75, 4.3), p1: E(-2.85, 1.9, 3.95), l0: E(-4.38, 1.32, 0.98), l1: E(-4.39, 1.34, 0.98), fov: 41, fov1: 42.5, roll: 0.0145, roll1: 0.0104 }, // insert jar CU
   { a: 87, b: 88.2, p0: E(-3.4, 4.6, 3.6), p1: E(-3.55, 4.35, 3.4), l0: E(-4.4, 0.9, 0.97), l1: E(-4.41, 0.92, 0.97), fov: 43, fov1: 43, roll: 0.0104, roll1: 0.0077 }, // jar top-down label
   { a: 88.2, b: 89.1, p0: E(-2.9, 2.8, 9.2), p1: E(-2.75, 2.75, 8.85), l0: E(0.55, 2, 0), l1: E(0.57, 1.98, 0), fov: 43, fov1: 42, roll: 0.0077, roll1: 0.0125 }, // clap medium berdua
-  { a: 89.1, b: 89.9, p0: E(1.5, 2.6, 4.5), p1: E(1.65, 2.55, 4.25), l0: E(2.82, 2.25, -1), l1: E(2.81, 2.23, -1), fov: 42, fov1: 41, roll: 0.0125, roll1: 0.0140 }, // reaksi Kakek ending
+  { a: 89.1, b: 89.9, p0: E(1.5, 2.6, 4.5), p1: E(1.65, 2.55, 4.25), l0: E(2.59, 2.0, -0.45), l1: E(2.58, 1.98, -0.45), fov: 42, fov1: 41, roll: 0.0125, roll1: 0.0140 }, // reaksi Kakek ending
   { a: 89.9, b: 90.7, p0: E(-0.1, 2.55, 4.8), p1: E(-0.25, 2.5, 4.5), l0: E(-0.98, 2.32, 0.65), l1: E(-0.99, 2.3, 0.65), fov: 41, fov1: 42.5, roll: 0.0140, roll1: 0.0088 }, // CU Di Bulan
   { a: 90.7, b: 91.5, p0: E(-0.4, 2.8, 10.2), p1: E(-0.65, 2.95, 10.9), l0: E(0.55, 2, 0.2), l1: E(0.53, 1.98, 0.2), fov: 43, fov1: 43, roll: 0.0088, roll1: 0.0088 }, // finale wide pull
 ];
@@ -2376,7 +2376,7 @@ export const V7: React.FC = () => {
   const featherFall = easeOut(seg(t, 9.6, 27.5));
   const featherEY = t < 27.5 ? lerp(2.86, 1.3, featherFall) : lerp(1.3, 0.733, Math.pow(smooth(seg(t, 27.5, 29.2)), 2.0));
   const featherERotY = t < 27.5 ? Math.sin(t * 1.25) * 0.6 : lerp(Math.sin(27.5 * 1.25) * 0.6, 0.2, smooth(seg(t, 27.5, 29.2)));
-  const featherEX = 1.06 + Math.sin(t * 1.55) * 0.3 * seg(t, 9.6, 10.6) * (t < 27.5 ? 1 - featherFall * 0.6 : 0.1) + smooth(seg(t, 27.5, 29.2)) * 0.4;
+  const featherEX = 1.62 + Math.sin(t * 1.55) * 0.3 * seg(t, 9.6, 10.6) * (t < 27.5 ? 1 - featherFall * 0.6 : 0.1) + smooth(seg(t, 27.5, 29.2)) * 0.4;
   const featherERotZ = t < 28.0 ? Math.sin(t * 1.85) * 0.4 : lerp(Math.sin(28.0 * 1.85) * 0.4, 1.42, smooth(seg(t, 28.0, 29.2)));
 
   // Moon acting: walk 42.8-44.6, holding both props from 44.6
@@ -2420,11 +2420,11 @@ export const V7: React.FC = () => {
   // no pivot bounce, only a small damped hinge settle after contact.
   const mFall = seg(t, 53.9, 59.35);
   const mFallY = moonHammerY(t);
-  const featherMY = lerp(2.24, 0.434, Math.pow(mFall, 1.6));
+  const featherMY = lerp(2.24, 0.36, Math.pow(mFall, 1.6));
   const hinge = t > 59.35 ? Math.sin(Math.min((t - 59.35) / 0.5, 1) * Math.PI) * Math.exp(-(t - 59.35) * 2.0) : 0;
   const hammerMRotZ = lerp(0.1, 1.32, smooth(seg(t, 56.5, 59.35)))
     + Math.sin(t * 0.85) * 0.05 * (1 - smooth(seg(t, 53.9, 56.5))) + hinge * 0.04;
-  const featherMRotZ = lerp(0.05, 1.22, smooth(seg(t, 57.5, 59.35)))
+  const featherMRotZ = lerp(0.05, 1.38, smooth(seg(t, 57.5, 59.35)))
     + Math.sin(t * 1.05) * 0.06 * (1 - smooth(seg(t, 53.9, 57.5))) + hinge * 0.03;
   const featherMRotY = lerp(Math.sin(t * 0.75) * 0.34, 0.15, smooth(seg(t, 53.9, 57.5)));
 
@@ -2441,8 +2441,8 @@ export const V7: React.FC = () => {
   const transU = 0.85 * transUl + 0.15 * smooth(transUl);
   const flyP: V3t = [
     lerp(0, MX - 1.6, transU),
-    lerp(0.78, -0.13, transU) + Math.sin(transU * Math.PI) * 2.2,
-    lerp(0.9, 0.1, transU),
+    lerp(0.78, -0.17, transU) + Math.sin(transU * Math.PI) * 2.2,
+    lerp(1.16, 0.55, transU),
   ];
   // return transition: star/fade overlay masks the 82.8 cut, subject visible
   const returnO = Math.pow(Math.sin(seg(t, 82.1, 83.9) * Math.PI), 1.6) * 0.4;
@@ -2457,11 +2457,11 @@ export const V7: React.FC = () => {
   const flyAngles = poseAnglesAt(flySched, t, 0.6);
   // Actor transforms shared by the card, the prop anchor and the grip
   // overlay — one source of truth, so they cannot disagree.
-  const earthOpts = { p: [0, bimoY, 0.9] as V3t, h: 2.86, camX: cam.pos[0], camZ: cam.pos[2],
+  const earthOpts = { p: [0, bimoY, 1.16] as V3t, h: 2.86, camX: cam.pos[0], camZ: cam.pos[2],
     bob: Math.sin(t * 1.9) * 0.008, lean: t >= 31.0 && t < 35.9 ? -0.07 : 0, squash: bimoSquash };
-  const endOpts = { p: [-1.02, 0.2, 0.65] as V3t, h: 2.86, camX: cam.pos[0], camZ: cam.pos[2],
+  const endOpts = { p: [-1.02, 0.2, 1.0] as V3t, h: 2.86, camX: cam.pos[0], camZ: cam.pos[2],
     bob: Math.sin(t * 1.9) * 0.008, lean: 0, squash: bimoSquash };
-  const moonOpts = { p: [MX + moonX, hopY - 0.13, 0.1] as V3t, h: 2.9, camX: cam.pos[0], camZ: cam.pos[2],
+  const moonOpts = { p: [MX + moonX, hopY - 0.17, 0.55] as V3t, h: 2.9, camX: cam.pos[0], camZ: cam.pos[2],
     bob: moonBob, lean: t >= 71.6 && t <= 73.9 ? Math.sin(hopU * Math.PI * 2) * 0.055 : 0,
     squash: moonSquash };
   const earthHandL = handWorld(earthOpts, bimoAngles, "L");
@@ -2472,14 +2472,14 @@ export const V7: React.FC = () => {
   // Release pivots frozen at the release instant (camera/actor of that
   // frame) so the fall starts exactly where the hand let go.
   const earthRelCam = camAt(9.6);
-  const earthRelOpts = { p: [0, 0.78, 0.9] as V3t, h: 2.86, camX: earthRelCam.pos[0], camZ: earthRelCam.pos[2],
+  const earthRelOpts = { p: [0, 0.78, 1.16] as V3t, h: 2.86, camX: earthRelCam.pos[0], camZ: earthRelCam.pos[2],
     bob: Math.sin(9.6 * 1.9) * 0.008, lean: 0, squash: 1 };
   const earthHammerRel = anchoredProp(handWorld(earthRelOpts, quantAngles(POSES.holdBoth), "L"),
     [0.15, -0.32, -0.18], 0.78, HAMMER_GRIP);
   const earthFeatherRel = anchoredProp(handWorld(earthRelOpts, quantAngles(POSES.holdBoth), "R"),
     [0.12, 0.15, 0.3], 1.0, FEATHER_GRIP);
   const moonRelCam = camAt(53.9);
-  const moonRelOpts = { p: [MX, -0.13, 0.1] as V3t, h: 2.9, camX: moonRelCam.pos[0], camZ: moonRelCam.pos[2],
+  const moonRelOpts = { p: [MX, -0.17, 0.55] as V3t, h: 2.9, camX: moonRelCam.pos[0], camZ: moonRelCam.pos[2],
     bob: Math.sin(53.9 * 1.5) * 0.02, lean: 0, squash: 1 };
   const moonHammerRel = anchoredProp(handWorld(moonRelOpts, quantAngles(POSES.holdUp), "L"),
     [0.18, 0.38, 0.1], 0.78, HAMMER_GRIP);
@@ -2523,19 +2523,19 @@ export const V7: React.FC = () => {
           <Actor outfit="shirt"
             expr={t >= 82.8 ? (t < 85.6 ? "touched" : "happy") : bimoExpr}
             pose={t >= 82.8 ? endPose : bimoPose} angles={t >= 82.8 ? endAngles : bimoAngles}
-            p={t >= 82.8 ? [-1.02, 0.2, 0.65] : [0, bimoY, 0.9]}
+            p={t >= 82.8 ? [-1.02, 0.2, 1.0] : [0, bimoY, 1.16]}
             h={2.86} camX={cam.pos[0]} camZ={cam.pos[2]} blink={blink}
             holdL=""
             holdR=""
             bob={Math.sin(t * 1.9) * 0.008} squash={bimoSquash} headTilt={bimoTilt}
             lean={t >= 31.0 && t < 35.9 ? -0.07 : 0}
             gaze={t >= 82.8 ? (t < 88.2 ? [-0.8, -0.1] : [0, 0]) : bimoGaze}
-            mouth={speaking(18.26, 21.85) || speaking(29.03, 30.85)} shadowLen={1.15} shadowY={0.37} />
+            mouth={speaking(18.26, 21.85) || speaking(29.03, 30.85)} shadowLen={1.15} shadowY={t >= 82.8 ? 0.37 : 0.37 + climb * 0.55} />
         ) : null}
         {t < 41.4 || t >= 82.8 ? (
           <Actor outfit="kakek" expr={t >= 82.8 ? "touched" : kakekExpr} pose={t >= 82.8 ? "sit" : kakekPose}
             angles={t >= 82.8 ? quantAngles(POSES.sit) : kakekAngles}
-            p={[2.85, 0.43, -1.0]} h={2.52} camX={cam.pos[0]} camZ={cam.pos[2]} blink={!blink}
+            p={[2.57, 0.16, -0.45]} h={2.52} camX={cam.pos[0]} camZ={cam.pos[2]} blink={!blink}
             squash={kakekSquash} headTilt={kakekTilt}
             lean={t >= 31.0 && t < 35.9 ? -0.04 : 0}
             gaze={t >= 82.8 ? [-0.8, 0] : kakekGaze}
@@ -2567,11 +2567,13 @@ export const V7: React.FC = () => {
                 <GripHand hand={earthHandR} camX={cam.pos[0]} camZ={cam.pos[2]} rotZ={fRot[2]} />
               </>);
             })() : (<>
-              <Hammer3D p={[lerp(earthHammerRel[0], -1.3, easeOut(hFall)), hammerEY, lerp(earthHammerRel[2], 0.72, easeOut(hFall))]} rot={[0.15, -0.32, hammerERotZ]} s={0.78} />
-              <Feather3D p={[featherEX, featherEY, lerp(earthFeatherRel[2], 0.3, easeOut(seg(t, 9.6, 14)))]} rot={[0.12, featherERotY, featherERotZ]} s={1.0} />
+              <Hammer3D p={[lerp(earthHammerRel[0], -1.9, easeOut(hFall)), hammerEY, lerp(earthHammerRel[2], 1.62, easeOut(hFall))]} rot={[0.15, -0.32, hammerERotZ]} s={0.78} />
+              <Feather3D p={[featherEX, featherEY, lerp(earthFeatherRel[2], 1.35, easeOut(seg(t, 9.6, 14)))]} rot={[0.12, featherERotY, featherERotZ]} s={1.0} />
             </>)}
-            <Dust p={[-1.3, 0.35, 0.72]} u={seg(t, 10.45, 11.35)} col="#cbb59a" n={13} />
-            <Dust p={[1.47, 0.35, 0.3]} u={seg(t, 28.98, 29.88)} col="#cbb59a" n={12} />
+            {t > 10.4 ? <mesh position={[-1.55, 0.345, 1.62]} rotation={[-Math.PI / 2, 0, 0.35]} scale={[2.6, 1, 1]}><circleGeometry args={[0.42, 24]} /><meshBasicMaterial color="#100c1c" transparent opacity={0.34 * seg(t, 10.4, 10.9)} depthWrite={false} /></mesh> : null}
+            {t > 28.9 ? <mesh position={[2.0, 0.345, 1.35]} rotation={[-Math.PI / 2, 0, -0.3]} scale={[2.4, 1, 1]}><circleGeometry args={[0.4, 24]} /><meshBasicMaterial color="#100c1c" transparent opacity={0.3 * seg(t, 28.9, 29.4)} depthWrite={false} /></mesh> : null}
+            <Dust p={[-1.9, 0.35, 1.62]} u={seg(t, 10.45, 11.35)} col="#cbb59a" n={13} />
+            <Dust p={[2.05, 0.35, 1.35]} u={seg(t, 28.98, 29.88)} col="#cbb59a" n={12} />
           </>
         ) : null}
         {t >= 82.8 && t < 85.6 ? (<>
@@ -2584,7 +2586,7 @@ export const V7: React.FC = () => {
           <group position={[-4.41, 0.72, 0.97]} rotation={[0, 0.58, 0]}>
             {/* V9 jar: tall slim glass, small proportional red lid, the hero
                 feather inside at readable scale (same asset as the drop) */}
-            <Feather3D p={[0.02, 0.5, 0]} rot={[0, 0.1, 0.1]} s={0.8} />
+            <Feather3D p={[0.02, 0.42, 0]} rot={[0, 0.1, 0.1]} s={0.62} />
             <mesh position={[0, 0.65, 0]} renderOrder={3}>
               <cylinderGeometry args={[0.32, 0.29, 1.25, 24, 1, true]} />
               <meshStandardMaterial color="#cfe8f2" transparent opacity={0.26} roughness={0.08} metalness={0.15} side={THREE.DoubleSide} depthWrite={false} />
@@ -2610,13 +2612,13 @@ export const V7: React.FC = () => {
         {t >= 42.8 && t < 82.8 ? (
           <>
             <Actor outfit="suit" expr={moonExpr} pose={moonPose} angles={moonAngles}
-              p={[MX + moonX, hopY - 0.13, 0.1]} h={2.9} camX={cam.pos[0]} camZ={cam.pos[2]} blink={blink}
+              p={[MX + moonX, hopY - 0.17, 0.55]} h={2.9} camX={cam.pos[0]} camZ={cam.pos[2]} blink={blink}
               holdL=""
               holdR=""
               gaze={moonGaze}
               bob={moonBob} squash={moonSquash} headTilt={moonTilt} mouth={speaking(52.18, 54.4) || speaking(61.93, 63.34)}
               lean={t >= 71.6 && t <= 73.9 ? Math.sin(hopU * Math.PI * 2) * 0.055 : 0}
-              shadowLen={1.9} shadowY={-0.005} shadowO={hopY > 0 ? Math.max(0.25, 1 - hopY * 0.55) : 1} />
+              shadowLen={1.9} shadowY={0.0} shadowO={hopY > 0 ? Math.max(0.25, 1 - hopY * 0.55) : 1} />
             {/* Round 2: anchored to the gloves from the walk-in (no pop-in
                 at 44.6), raised with the holdUp pose, released from the
                 frozen hand pivot at 53.9, landing physics unchanged. */}
@@ -2626,11 +2628,12 @@ export const V7: React.FC = () => {
               <GripHand hand={moonHandL} camX={cam.pos[0]} camZ={cam.pos[2]} rotZ={0.1} suit s={0.4} />
               <GripHand hand={moonHandR} camX={cam.pos[0]} camZ={cam.pos[2]} rotZ={0.05} suit s={0.4} />
             </>) : (<>
-              <Hammer3D p={[lerp(moonHammerRel[0], MX - 1.34, smooth(mFall)), mFallY, lerp(moonHammerRel[2], 0.82, smooth(mFall))]} rot={[0.18, 0.38, hammerMRotZ]} s={0.78} />
-              <Feather3D p={[lerp(moonFeatherRel[0], MX + 1.34, smooth(mFall)), featherMY, lerp(moonFeatherRel[2], 0.82, smooth(mFall))]} rot={[0.08, featherMRotY, featherMRotZ]} s={1.0} />
+              <Hammer3D p={[lerp(moonHammerRel[0], MX - 1.34, smooth(mFall)), mFallY, lerp(moonHammerRel[2], 0.98, smooth(mFall))]} rot={[0.18, 0.38, hammerMRotZ]} s={0.78} />
+              <Feather3D p={[lerp(moonFeatherRel[0], MX + 1.34, smooth(mFall)), featherMY, lerp(moonFeatherRel[2], 0.98, smooth(mFall))]} rot={[0.08, featherMRotY, featherMRotZ]} s={1.0} />
             </>)}
-            <Dust p={[MX - 1.34, -0.02, 0.82]} u={seg(t, 59.35, 60.25)} col="#c3c9d4" n={13} />
-            <Dust p={[MX + 1.34, -0.02, 0.82]} u={seg(t, 59.35, 60.25)} col="#c3c9d4" n={13} />
+            {t > 59.3 ? <><mesh position={[MX - 1.15, 0.005, 0.98]} rotation={[-Math.PI / 2, 0, 0.3]} scale={[2.8, 1, 1]}><circleGeometry args={[0.44, 24]} /><meshBasicMaterial color="#141a26" transparent opacity={0.42 * seg(t, 59.3, 59.9)} depthWrite={false} /></mesh><mesh position={[MX + 1.42, 0.005, 0.98]} rotation={[-Math.PI / 2, 0, -0.25]} scale={[2.9, 1, 1]}><circleGeometry args={[0.46, 24]} /><meshBasicMaterial color="#141a26" transparent opacity={0.46 * seg(t, 59.3, 59.9)} depthWrite={false} /></mesh></> : null}
+            <Dust p={[MX - 1.34, -0.02, 0.98]} u={seg(t, 59.35, 60.25)} col="#c3c9d4" n={13} />
+            <Dust p={[MX + 1.34, -0.02, 0.98]} u={seg(t, 59.35, 60.25)} col="#c3c9d4" n={13} />
             <Dust p={[MX, -0.02, 0.4]} u={seg(t, 73.9, 74.8)} col="#c3c9d4" n={13} />
             {t >= 42.8 && t < 44.6 ? <Dust p={[MX + moonX, -0.02, 0.5]} u={(t * 1.4) % 1} col="#aab1bd" n={12} /> : null}
           </>
