@@ -1,10 +1,9 @@
 import React from "react";
 import { Composition } from "remotion";
-import { V7, PropCloseup, DURATION_FRAMES, FPS } from "./V7";
+import { PocongKakek, FPS } from "./Pocong";
+// Workflow render yang ada merender komposisi "PaluBuluV7" 2745 frame;
+// proyek pocong-kakek memakai id/durasi itu di branch-nya sendiri,
+// film aslinya 1278 frame (42,6 dtk) lalu hold idle sampai akhir.
 export const Root: React.FC = () => (
-  <>
-    <Composition id="PaluBuluV7" component={V7} durationInFrames={DURATION_FRAMES} fps={FPS} width={1080} height={1920} />
-    <Composition id="PropHammerCloseup" component={() => <PropCloseup kind="hammer" />} durationInFrames={30} fps={FPS} width={1080} height={1920} />
-    <Composition id="PropFeatherCloseup" component={() => <PropCloseup kind="feather" />} durationInFrames={30} fps={FPS} width={1080} height={1920} />
-  </>
+  <Composition id="PaluBuluV7" component={PocongKakek} durationInFrames={2745} fps={FPS} width={1080} height={1920} />
 );
