@@ -578,12 +578,12 @@ const SHOTS: Shot[] = [
     cast: { pocong: { x: 0.15, z: 0.15, x2: 0.2, z2: 0.85, h: 2.85, expr: "scary" } } },
   // group wide, pocong fallen foreground diagonal
   { a: 6.3, b: 8.6, pos: [0, 2.15, 9.6], pos2: [0, 2.08, 9.25], look: [0, 1.25, 0.4], look2: [0, 1.22, 0.4], fov: 48,
-    cast: { ...GRP(0.2), pocong: { x: -1.05, z: 3.1, y: 0.34, h: 3.0, expr: "worried", rotX: -1.08, lean: 0.62 } } },
+    cast: { ...GRP(0.2), pocong: { x: -0.72, z: 3.1, y: 0.34, h: 3.0, expr: "worried", rotX: -1.08, lean: 0.62 } } },
   // Sontoloyo foreground, turns and runs
   { a: 8.6, b: 10.8, pos: [0.3, 1.95, 8.6], pos2: [0.7, 1.9, 8.3], look: [-0.4, 1.4, 0.6], look2: [0.6, 1.35, 0.9], fov: 47,
     cast: { jumino: { x: -2.9, z: 0.1, h: 2.2, expr: "fear" }, margo: { x: 2.6, z: 0.2, h: 2.35, expr: "fear" },
       dimas: { x: 1.5, z: 0.1, h: 2.3, expr: "fear" }, tiara: { x: -1.9, z: 0.15, h: 2.25, expr: "worried", armL: 0.95, armR: -0.95 },
-      sonto: { x: -0.7, z: 1.9, x2: 2.2, z2: 2.5, h: 2.95, expr: "fear", armL: -2.7, armR: 2.7, run: 1 } } },
+      sonto: { x: -0.7, z: 1.9, x2: 1.65, z2: 2.5, h: 2.95, expr: "fear", armL: -2.7, armR: 2.7, run: 1 } } },
   // Sonto medium, moon+palm+house, shout kompor
   { a: 10.8, b: 13.6, pos: [-0.4, 1.75, 7.2], pos2: [-0.55, 1.7, 6.9], look: [-1.15, 1.45, 0.6], look2: [-1.2, 1.45, 0.6], fov: 46,
     cast: { sonto: { x: -1.25, z: 0.9, x2: -1.05, z2: 1.15, h: 2.85, expr: "shout", armL: -2.85, armR: 2.85, run: 0.7 } } },
@@ -608,7 +608,7 @@ const SHOTS: Shot[] = [
     cast: { tiara: { x: 0.35, z: 0.7, h: 3.05, expr: "record", armL: 0.95, armR: -0.95 } } },
   // phone viewfinder POV: fallen pocong in grass
   { a: 22.4, b: 23.4, pos: [0, 1.35, 6.0], pos2: [0.05, 1.32, 5.8], look: [0.25, 0.7, 1.1], look2: [0.3, 0.7, 1.15], fov: 46,
-    cast: { pocong: { x: 0.35, z: 1.25, y: 0.38, h: 3.15, expr: "worried", rotX: -1.08, lean: -0.5 } } },
+    cast: { pocong: { x: -0.08, z: 1.3, y: 0.38, h: 3.15, expr: "worried", rotX: -1.08, lean: -0.5 } } },
   // Sontoloyo kembali: medium standing with cane
   { a: 23.4, b: 25.0, pos: [0.4, 1.8, 7.6], pos2: [0.35, 1.77, 7.35], look: [0.15, 1.35, 0.6], look2: [0.15, 1.34, 0.6], fov: 46,
     cast: { sonto: { x: 0.15, z: 0.6, h: 2.75, expr: "worried", armL: -0.5, armR: 0.5 } } },
@@ -640,7 +640,7 @@ const SHOTS: Shot[] = [
   { a: 36.2, b: 37.4, pos: [0.35, 1.85, 5.4], pos2: [0.35, 1.82, 5.2], look: [0.3, 1.55, 0.7], look2: [0.3, 1.55, 0.7], fov: 45,
     cast: { kakek: { x: 0.3, z: 0.7, h: 3.1, expr: "shock", armL: -2.75, armR: 2.75 } } },
   // very wide group line
-  { a: 37.4, b: 41.6, pos: [0, 2.35, 11.6], pos2: [0, 2.28, 11.2], look: [0, 1.25, 0.2], look2: [0, 1.24, 0.2], fov: 49,
+  { a: 37.4, b: 41.6, pos: [0, 2.3, 10.7], pos2: [0, 2.24, 10.35], look: [0, 1.25, 0.2], look2: [0, 1.24, 0.2], fov: 49,
     cast: { jumino: { x: -2.95, z: 0.2, h: 2.55, expr: "shock", armR: 1.25 },
       margo: { x: -1.9, z: 0.25, h: 2.75, expr: "shock", armL: -2.3, armR: 2.3 },
       kakek: { x: -0.5, z: 0.3, h: 2.8, expr: "shock", armL: -2.5, armR: 2.5 },
