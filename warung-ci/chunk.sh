@@ -70,12 +70,17 @@ if [ "${DRY_RUN:-}" != 1 ]; then
 fi
 
 # --- encode chunk bisu; konversi warna sama persis dengan render.mjs video() ---
-run ffmpeg -v error -y -framerate 30 -start_number "$START" \
+if [ "${DRY_RUN:-}" = 1 ]; then run ffmpeg -v error -y -framerate 30 -start_number "$START" -i warung/frame/%04d.jpg -frames:v "$N" "chunk-$CHUNK.mp4";
+elif ! ffmpeg -y -framerate 30 -start_number "$START" \
   -i warung/frame/%04d.jpg -frames:v "$N" \
   -vf 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p' \
   -c:v libx264 -preset veryfast -crf 18 \
   -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
-  -video_track_timescale 30000 "chunk-$CHUNK.mp4"
+  -video_track_timescale 30000 "chunk-$CHUNK.mp4" > "encode-chunk-$CHUNK.log" 2>&1; then
+  echo "::error::encode chunk $CHUNK gagal: $(tail -8 encode-chunk-$CHUNK.log | tr '\n' ' ' | cut -c1-900)"
+  exit 1
+fi
+echo "::notice::chunk $CHUNK encode selesai $(stat -c%s chunk-$CHUNK.mp4 2>/dev/null) byte"
 
 if [ "${DRY_RUN:-}" != 1 ]; then
   FR=$(ffprobe -v error -count_frames -select_streams v:0 \
