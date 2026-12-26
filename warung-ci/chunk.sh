@@ -6,6 +6,7 @@
 # Env: JENDELA (Chrome bersamaan, bawaan 2), CHROME (lokasi Chrome),
 #      DRY_RUN=1 hanya mencetak perintah.
 set -euo pipefail
+trap 'echo "::error::chunk.sh gagal di baris $LINENO (exit $?), frame jadi $(find warung/frame -name "*.jpg" 2>/dev/null | wc -l)"' ERR
 CHUNK=$1; START=$2; END=$3
 JENDELA=${JENDELA:-1}
 N=$((END - START + 1))
@@ -50,7 +51,7 @@ for percobaan in 1 2 3; do
   echo "percobaan render $percobaan/3 (jendela $JENDELA)"
   if [ "${DRY_RUN:-}" = 1 ]; then run node render.mjs --rentang "$START-$END" --jendela "$JENDELA"; BERHASIL=1; break; fi
   if node render.mjs --rentang "$START-$END" --jendela "$JENDELA" 2>&1 | tee "../render-chunk-$CHUNK.log"; then BERHASIL=1; break; fi
-  echo "percobaan $percobaan gagal, frame jadi: $(find frame -name '*.jpg' 2>/dev/null | wc -l) dari $N"
+  echo "::notice::percobaan $percobaan chunk $CHUNK gagal, frame jadi $(find frame -name '*.jpg' 2>/dev/null | wc -l) dari $N, log: $(tail -3 ../render-chunk-$CHUNK.log 2>/dev/null | tr '\n' ' ' | cut -c1-500)"
 done
 cd ..
 if [ "$BERHASIL" != 1 ]; then
@@ -60,7 +61,7 @@ fi
 
 if [ "${DRY_RUN:-}" != 1 ]; then
   GOT=$(find warung/frame -name '*.jpg' | wc -l)
-  echo "frame jadi: $GOT dari $N"
+  echo "::notice::chunk $CHUNK frame jadi $GOT dari $N"
   [ "$GOT" -eq "$N" ] || { echo "JUMLAH FRAME SALAH: $GOT != $N"; exit 1; }
   for f in "$START" "$END"; do
     printf -v p 'warung/frame/%04d.jpg' "$f"
