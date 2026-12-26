@@ -7,7 +7,7 @@
 #      DRY_RUN=1 hanya mencetak perintah.
 set -euo pipefail
 CHUNK=$1; START=$2; END=$3
-JENDELA=${JENDELA:-2}
+JENDELA=${JENDELA:-1}
 N=$((END - START + 1))
 run() { if [ "${DRY_RUN:-}" = 1 ]; then echo "+ $*"; else "$@"; fi; }
 
@@ -43,8 +43,20 @@ fi
 # --rentang: render.mjs hanya menggambar frame rentang itu ke warung/frame/,
 # tidak menyusun video. Di Linux ia memakai SwiftShader (CPU), sama seperti VM.
 cd warung
-run node render.mjs --rentang "$START-$END" --jendela "$JENDELA"
+# Render bisa dilanjutkan: frame yang sudah jadi dilewati. Coba sampai 3x
+# (Chrome SwiftShader kadang mati di tengah; percobaan berikut melanjutkan).
+BERHASIL=0
+for percobaan in 1 2 3; do
+  echo "percobaan render $percobaan/3 (jendela $JENDELA)"
+  if [ "${DRY_RUN:-}" = 1 ]; then run node render.mjs --rentang "$START-$END" --jendela "$JENDELA"; BERHASIL=1; break; fi
+  if node render.mjs --rentang "$START-$END" --jendela "$JENDELA" 2>&1 | tee "../render-chunk-$CHUNK.log"; then BERHASIL=1; break; fi
+  echo "percobaan $percobaan gagal, frame jadi: $(find frame -name '*.jpg' 2>/dev/null | wc -l) dari $N"
+done
 cd ..
+if [ "$BERHASIL" != 1 ]; then
+  echo "::error::render chunk $CHUNK gagal 3x, frame jadi $(find warung/frame -name '*.jpg' 2>/dev/null | wc -l)/$N. Log terakhir: $(tail -5 render-chunk-$CHUNK.log 2>/dev/null | tr '\n' ' ' | cut -c1-800)"
+  exit 1
+fi
 
 if [ "${DRY_RUN:-}" != 1 ]; then
   GOT=$(find warung/frame -name '*.jpg' | wc -l)
