@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Render satu chunk frame 2.5D lalu encode jadi chunk-N.mp4 (bisu).
+# Dipakai workflow render-2-5d; logika di sini (ikut ter-push) supaya
+# perbaikan tidak perlu menempel ulang workflow.
+#   bash warung-ci/chunk.sh <chunk> <start> <end>
+# Env: JENDELA (Chrome bersamaan, bawaan 2), CHROME (lokasi Chrome),
+#      DRY_RUN=1 hanya mencetak perintah.
+set -euo pipefail
+CHUNK=$1; START=$2; END=$3
+JENDELA=${JENDELA:-2}
+N=$((END - START + 1))
+run() { if [ "${DRY_RUN:-}" = 1 ]; then echo "+ $*"; else "$@"; fi; }
+
+# --- decode aset biner (snapshot push hanya menerima UTF-8) ---
+if [ "${DRY_RUN:-}" != 1 ]; then
+  while IFS= read -r -d '' f; do base64 -d "$f" > "${f%.b64}"; done \
+    < <(find warung -name '*.b64' -print0)
+  # Subtitle menempel di mesin lewat web/subs.json; kalau hilang render
+  # tetap jalan TANPA subtitle, jadi gagalkan keras di sini.
+  python3 - <<'PY'
+import json, sys
+try:
+    s = json.load(open("warung/web/subs.json"))
+except Exception as e:
+    sys.exit(f"warung/web/subs.json tidak terbaca ({e}); jalankan alat/subs.py sebelum push")
+if not s:
+    sys.exit("warung/web/subs.json kosong; subtitle tidak akan menempel")
+print(f"subtitle: {len(s)} baris, sampai {s[-1][1]} dtk")
+PY
+  test -f warung/film.json || { echo "warung/film.json hilang"; exit 1; }
+  command -v ffmpeg >/dev/null || { echo "ffmpeg tidak ada di runner"; exit 1; }
+  if [ -z "${CHROME:-}" ]; then
+    CHROME=$(command -v google-chrome || command -v google-chrome-stable \
+      || command -v chromium || command -v chromium-browser || true)
+  fi
+  [ -n "${CHROME:-}" ] && [ -x "$CHROME" ] || { echo "Chrome tidak ditemukan (CHROME=${CHROME:-})"; exit 1; }
+  export CHROME
+  echo "Chrome: $CHROME ($("$CHROME" --version 2>/dev/null || echo '?'))"
+  echo "Node: $(node --version) | ffmpeg: $(ffmpeg -version | head -1)"
+fi
+
+# --- render frame JPG 1080x1920 (subtitle sudah menempel) ---
+# --rentang: render.mjs hanya menggambar frame rentang itu ke warung/frame/,
+# tidak menyusun video. Di Linux ia memakai SwiftShader (CPU), sama seperti VM.
+cd warung
+run node render.mjs --rentang "$START-$END" --jendela "$JENDELA"
+cd ..
+
+if [ "${DRY_RUN:-}" != 1 ]; then
+  GOT=$(find warung/frame -name '*.jpg' | wc -l)
+  echo "frame jadi: $GOT dari $N"
+  [ "$GOT" -eq "$N" ] || { echo "JUMLAH FRAME SALAH: $GOT != $N"; exit 1; }
+  for f in "$START" "$END"; do
+    printf -v p 'warung/frame/%04d.jpg' "$f"
+    [ -f "$p" ] || { echo "frame ujung hilang: $p"; exit 1; }
+  done
+fi
+
+# --- encode chunk bisu; konversi warna sama persis dengan render.mjs video() ---
+run ffmpeg -v error -y -framerate 30 -start_number "$START" \
+  -i warung/frame/%04d.jpg -frames:v "$N" \
+  -vf 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p' \
+  -c:v libx264 -preset veryfast -crf 18 \
+  -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+  -video_track_timescale 30000 "chunk-$CHUNK.mp4"
+
+if [ "${DRY_RUN:-}" != 1 ]; then
+  FR=$(ffprobe -v error -count_frames -select_streams v:0 \
+    -show_entries stream=nb_read_frames -of csv=p=0 "chunk-$CHUNK.mp4")
+  echo "chunk-$CHUNK.mp4: $FR frame, $(stat -c%s "chunk-$CHUNK.mp4") byte"
+  [ "$FR" -eq "$N" ] || { echo "FRAME CHUNK SALAH: $FR != $N"; exit 1; }
+fi
