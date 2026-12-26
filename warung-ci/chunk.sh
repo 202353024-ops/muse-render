@@ -84,7 +84,7 @@ echo "::notice::chunk $CHUNK encode selesai $(stat -c%s chunk-$CHUNK.mp4 2>/dev/
 
 if [ "${DRY_RUN:-}" != 1 ]; then
   FR=$(ffprobe -v error -count_frames -select_streams v:0 \
-    -show_entries stream=nb_read_frames -of csv=p=0 "chunk-$CHUNK.mp4")
-  echo "chunk-$CHUNK.mp4: $FR frame, $(stat -c%s "chunk-$CHUNK.mp4") byte"
-  [ "$FR" -eq "$N" ] || { echo "FRAME CHUNK SALAH: $FR != $N"; exit 1; }
+    -show_entries stream=nb_read_frames -of csv=p=0 "chunk-$CHUNK.mp4" | tr -dc '0-9')
+  echo "::notice::chunk-$CHUNK.mp4 terverifikasi $FR frame dari $N, $(stat -c%s "chunk-$CHUNK.mp4") byte"
+  [ "$FR" = "$N" ] || { echo "::error::FRAME CHUNK SALAH: [$FR] != $N"; exit 1; }
 fi
