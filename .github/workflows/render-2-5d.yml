@@ -1,0 +1,132 @@
+name: render-2-5d
+
+# Render short animasi-2-5d (three.js di Chrome) per chunk paralel.
+# Workflow ini SENGAJA terpisah dari render.yml lama (Remotion): trigger,
+# concurrency, dan tag release berbeda, jalur lama tidak berubah.
+# Logika render ada di warung-ci/ (ikut ter-push), file ini tipis saja
+# supaya perbaikan berikutnya tidak perlu menempel ulang workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "proof/full = seluruh film, segmen = start-end saja"
+        type: choice
+        options: [proof, segmen, full]
+        default: proof
+      start:
+        description: "frame awal (mode segmen)"
+        type: string
+        default: ""
+      end:
+        description: "frame akhir (mode segmen)"
+        type: string
+        default: ""
+  push:
+    paths:
+      - render-2-5d-request.json
+
+concurrency:
+  group: render-2-5d-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      chunks: ${{ steps.plan.outputs.chunks }}
+      audio_offset: ${{ steps.plan.outputs.audio_offset }}
+      total_frames: ${{ steps.plan.outputs.total_frames }}
+      joins: ${{ steps.plan.outputs.joins }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_START: ${{ inputs.start }}
+          INPUT_END: ${{ inputs.end }}
+        run: python3 warung-ci/plan.py
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Pastikan Chrome dan ffmpeg ada
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
+          if command -v google-chrome >/dev/null; then
+            echo "CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          elif command -v chromium >/dev/null; then
+            echo "CHROME=$(command -v chromium)" >> "$GITHUB_ENV"
+          else
+            echo "Chrome bawaan runner tidak ada, pasang Chrome for Testing"
+            sudo apt-get update
+            sudo apt-get install -y libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
+              libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
+              libgbm1 libasound2t64 libpango-1.0-0 libcairo2 libnss3 libnspr4 \
+              fonts-liberation
+            npx -y @puppeteer/browsers install chrome@stable --path "$HOME/.cache/puppeteer" \
+              | tee /tmp/chrome-install.txt
+            echo "CHROME=$(awk '{print $2}' /tmp/chrome-install.txt | tail -1)" >> "$GITHUB_ENV"
+          fi
+          ffmpeg -version | head -1
+      - name: Render chunk ${{ matrix.chunk }} (frame ${{ matrix.frames }})
+        run: time bash warung-ci/chunk.sh ${{ matrix.chunk }} ${{ matrix.start }} ${{ matrix.end }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: warung-chunk-${{ matrix.chunk }}
+          path: chunk-${{ matrix.chunk }}.mp4
+          retention-days: 7
+
+  stitch:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: warung-chunk-*
+          merge-multiple: true
+      - name: Pastikan ffmpeg ada
+        run: command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Gabung chunk dan mux audio
+        run: |
+          bash warung-ci/stitch.sh \
+            "${{ needs.plan.outputs.mode }}" \
+            "${{ needs.plan.outputs.chunks }}" \
+            "${{ needs.plan.outputs.audio_offset }}" \
+            "${{ needs.plan.outputs.total_frames }}" \
+            "${{ needs.plan.outputs.joins }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: warung-render-${{ needs.plan.outputs.mode }}
+          path: |
+            render-${{ needs.plan.outputs.mode }}.mp4
+            render-${{ needs.plan.outputs.mode }}-720p.mp4
+          retention-days: 7
+      - name: Terbitkan Release publik (unduh tanpa auth)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODE: ${{ needs.plan.outputs.mode }}
+        run: |
+          TAG="warung-$MODE-${{ github.run_id }}"
+          gh release create "$TAG" \
+            "render-$MODE.mp4" "render-$MODE-720p.mp4" probe.json stills.jpg \
+            --title "Warung render $MODE run ${{ github.run_id }}" \
+            --notes "Otomatis dari workflow render-2-5d mode $MODE (animasi-2-5d, chunk paralel)."
