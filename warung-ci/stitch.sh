@@ -3,6 +3,7 @@
 # probe.json, stills.jpg sambungan chunk). Dipakai workflow render-2-5d.
 #   bash warung-ci/stitch.sh <mode> <chunks> <audio_offset_dtk> <total_frames> <joins_csv>
 set -euo pipefail
+trap 'echo "::error::stitch.sh gagal di baris $LINENO (exit $?)"' ERR
 MODE=$1; CHUNKS=$2; OFFSET=$3; TOTAL=$4; JOINS=${5:-}
 OUT="render-$MODE.mp4"
 DUR=$(python3 -c "print(f'{$TOTAL / 30:.6f}')")
@@ -27,7 +28,7 @@ ffmpeg -v error -y -i silent.mp4 -ss "$OFFSET" -i audio.m4a \
   -t "$DUR" -movflags +faststart "$OUT"
 
 FR=$(ffprobe -v error -count_frames -select_streams v:0 \
-  -show_entries stream=nb_read_frames -of csv=p=0 "$OUT")
+  -show_entries stream=nb_read_frames -of csv=p=0 "$OUT" | tr -dc '0-9')
 echo "$OUT: $FR frame (target $TOTAL), $(stat -c%s "$OUT") byte"
 [ "$FR" -eq "$TOTAL" ] || { echo "JUMLAH FRAME AKHIR SALAH: $FR != $TOTAL"; exit 1; }
 
