@@ -1,0 +1,71 @@
+// Render film di komputer sendiri. Tidak perlu npm install: cukup Node 18+, Google Chrome (atau Edge/Brave/Chromium), dan ffmpeg.
+//   node render.mjs                  render penuh 1080x1920 jadi hasil/<nama>.mp4
+//   node render.mjs --pratinjau      versi kecil dan cepat untuk cek gerak
+//   node render.mjs --shot 6A,12C    render ulang shot itu saja, sisanya dipakai lagi
+//   node render.mjs --jendela 4      jumlah Chrome yang bekerja bersamaan (bawaan 3)
+// Untuk mengerjakan film (gambar saja, tanpa video, selalu digambar ulang):
+//   --cek 0,40,88-120   frame tertentu ke folder cek/      --langkah 3  lompat tiap 3 frame
+//   --adegan THUMB      adegan di luar film (story.js: lain) ke folder cek/
+//   --ukuran penuh|setengah|kecil   bawaan setengah        --polos  tanpa subtitle        --ke FOLDER
+//   --chrome            cetak lokasi Chrome yang dipakai
+import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import crypto from 'node:crypto';
+import { spawn, spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+const SINI = path.dirname(fileURLToPath(import.meta.url)), AKAR = fs.existsSync(path.join(SINI, 'web')) ? SINI : path.resolve(SINI, '..');
+const arg = (n) => { const i = process.argv.indexOf('--' + n); return i < 0 ? undefined : (process.argv[i + 1] || '').startsWith('--') || process.argv[i + 1] === undefined ? true : process.argv[i + 1]; };
+const MAC = process.platform === 'darwin', WIN = process.platform === 'win32', HOME = os.homedir();
+const mati = (m) => { console.error('\n✗ ' + m + '\n'); process.exit(1); };
+// ---------- Chrome ----------
+const isi = (d, re, ...sub) => { try { return fs.readdirSync(d).filter((n) => re.test(n)).sort((a, b) => +(/\d+$/.exec(b) || [0])[0] - +(/\d+$/.exec(a) || [0])[0]).flatMap((n) => sub.map((s) => path.join(d, n, s))); } catch { return []; } };
+const CR = [process.env.CHROME,
+  // Muse: Chromium generik workspace didahulukan agar deterministik dan
+  // tidak tertukar Chrome VM yang menolak headless generik.
+  ...[path.join(HOME, 'workspace/tools/playwright-browsers'), process.env.PLAYWRIGHT_BROWSERS_PATH].filter(Boolean).flatMap((d) => isi(d, /^chromium(?:_headless_shell)?-\d+$/, 'chrome-linux64/chrome', 'chrome-linux/chrome', 'chrome-headless-shell-linux64/chrome-headless-shell', 'chrome-linux/headless_shell')),
+  ...['', HOME].flatMap((h) => ['Google Chrome', 'Microsoft Edge', 'Brave Browser', 'Chromium'].map((n) => `${h}/Applications/${n}.app/Contents/MacOS/${n}`)),
+  ...[process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean).flatMap((p) => ['Google\\Chrome\\Application\\chrome.exe', 'Microsoft\\Edge\\Application\\msedge.exe', 'BraveSoftware\\Brave-Browser\\Application\\brave.exe', 'Chromium\\Application\\chrome.exe'].map((n) => path.join(p, n))),
+  '/opt/meta-chromium/chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/microsoft-edge', '/snap/bin/chromium',
+  ...['/opt/pw-browsers', path.join(HOME, '.cache/ms-playwright'), path.join(HOME, 'Library/Caches/ms-playwright')].flatMap((d) => isi(d, /^chromium(?:_headless_shell)?-\d+$/, 'chrome-linux64/chrome', 'chrome-linux/chrome', 'chrome-headless-shell-linux64/chrome-headless-shell', 'chrome-linux/headless_shell', 'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing', 'chrome-mac/Chromium.app/Contents/MacOS/Chromium')),
+].find((p) => p && fs.existsSync(p));
+if (arg('chrome')) { if (!CR) mati('Chrome tidak ditemukan'); console.log(CR); process.exit(0); }
+if (!CR) mati('Google Chrome tidak ditemukan. Pasang Chrome, atau tentukan lokasinya lewat variabel CHROME, misalnya:\n  ' + (WIN ? 'set CHROME=C:\\lokasi\\chrome.exe  lalu  node render.mjs' : 'CHROME="/lokasi/chrome" node render.mjs'));
+// ---------- mode ----------
+const FILM = JSON.parse(fs.readFileSync(path.join(AKAR, 'film.json'), 'utf8')), WEB = path.join(AKAR, 'web'), LAIN = FILM.lain || [], cek = arg('cek') !== undefined || arg('adegan') !== undefined, kecil = !!arg('pratinjau');
+if (!cek && spawnSync('ffmpeg', ['-version']).status !== 0) mati('ffmpeg tidak ditemukan. Pasang dengan:\n  Mac      brew install ffmpeg\n  Windows  winget install Gyan.FFmpeg   (lalu buka Terminal baru)\n  Linux    sudo apt install ffmpeg');
+const UK = { penuh: '', setengah: '#lo', kecil: '#xs' }, uk = cek ? arg('ukuran') || 'setengah' : kecil ? 'setengah' : 'penuh'; if (!(uk in UK)) mati('--ukuran harus penuh, setengah, atau kecil');
+const DIR = cek ? path.resolve(typeof arg('ke') === 'string' ? arg('ke') : path.join(AKAR, 'cek')) : path.join(AKAR, kecil ? 'frame-pratinjau' : 'frame'), jalur = (n) => path.join(DIR, n < 0 ? LAIN[-1 - n] + '.png' : String(n).padStart(4, '0') + '.jpg');
+const daftar = (t) => String(t).split(',').flatMap((x) => { const [a, b = a] = x.split('-').map(Number), r = [], k = +(arg('langkah') || 1); if (!Number.isFinite(a) || !Number.isFinite(b)) mati('Nomor frame tidak dikenal: ' + x); for (let f = a; f <= b; f += k) r.push(f); return r; }).filter((f) => f >= 0 && f < FILM.total);
+const sisa = new Set(), ada = (f) => fs.existsSync(jalur(f));
+if (cek) { fs.mkdirSync(DIR, { recursive: true }); if (arg('cek') !== undefined) for (const f of daftar(arg('cek') === true ? '0-' + (FILM.total - 1) : arg('cek'))) sisa.add(f);
+  if (arg('adegan') !== undefined) for (const n of arg('adegan') === true ? LAIN : String(arg('adegan')).split(',')) { const i = LAIN.indexOf(n); if (i < 0) mati('Adegan tidak dikenal: ' + n + '. Pilihan: ' + LAIN.join(' ')); sisa.add(-1 - i); } }
+else { const sidik = (() => { const h = crypto.createHash('sha1'), j = (d) => fs.readdirSync(d).sort().forEach((n) => { const p = path.join(d, n); fs.statSync(p).isDirectory() ? j(p) : h.update(n).update(fs.readFileSync(p)); }); j(WEB); return h.digest('hex'); })(), CAP = path.join(DIR, 'versi.txt'), lama = fs.existsSync(CAP) ? fs.readFileSync(CAP, 'utf8') : '', shot = arg('shot');
+  if (lama && lama !== sidik && !shot) fs.rmSync(DIR, { recursive: true, force: true }); // isi film berubah: mulai bersih
+  fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(CAP, sidik);
+  if (shot) { const m = String(shot).toUpperCase().split(','), S = FILM.shot.filter((s) => m.includes(s.id)); if (!S.length) mati('Shot tidak dikenal. Pilihan: ' + FILM.shot.map((s) => s.id).join(' ')); for (const s of S) for (let f = s.a; f <= s.b; f++) fs.rmSync(jalur(f), { force: true }); }
+  for (const f of daftar(arg('rentang') || '0-' + (FILM.total - 1))) if (!ada(f)) sisa.add(f); }
+const antre = [], KEL = cek ? 6 : 20; { let q = []; for (const f of sisa) { if (q.length && (q.length === KEL || Math.abs(f - q[q.length - 1]) > 30)) { antre.push(q); q = []; } q.push(f); } if (q.length) antre.push(q); }
+const TOT = sisa.size, N = Math.max(1, Math.min(8, +(arg('jendela') || Math.min(3, os.cpus().length))));
+// ---------- server kecil ----------
+const pegang = {}, W = {}, awas = new Set(); let layar = 'headless', t0 = 0, siap = 0, info = '', tutup = false; const T = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.ttf': 'font/ttf', '.jpg': 'image/jpeg', '.png': 'image/png' };
+const srv = http.createServer((q, s) => { const u = new URL(q.url, 'http://x'), w = u.searchParams.get('w'), ok = (o) => { s.writeHead(200, { 'Content-Type': 'application/json' }); s.end(JSON.stringify(o || {})); }; if (W[w]) W[w].t = Date.now();
+  if (u.pathname === '/api/next') { if (!sisa.size) return ok({ selesai: 1 }); const a = antre.shift(); if (!a) return ok({ tunggu: 1 }); pegang[w] = a; return ok({ f: a }); }
+  if (q.method === 'POST') { const B = []; q.on('data', (d) => B.push(d)); q.on('end', () => { const b = Buffer.concat(B);
+    if (u.pathname === '/api/f') { const n = +u.searchParams.get('n'), p = jalur(n); fs.writeFileSync(p + '.tmp', b); fs.renameSync(p + '.tmp', p); if (sisa.delete(n)) { siap++; if (!t0) t0 = Date.now(); laju(); if (!sisa.size) setTimeout(beres, 150); } return ok(); }
+    if (u.pathname === '/api/awas') { for (const x of b.toString().split('\n')) if (x && !awas.has(x)) { awas.add(x); console.log('\n! ' + x); } return ok(); }
+    if (u.pathname === '/api/info') { if (!info) { info = b.toString(); console.log('GPU   : ' + info); if ((MAC || WIN) && layar === 'headless' && /swiftshader|software|basic render/i.test(info)) { console.log('        Chrome tersembunyi tidak memakai GPU, jadi kubuka sebagai jendela biasa. Biarkan jendelanya terbuka.'); layar = 'jendela'; for (const i in W) { W[i].p.kill(); } } } return ok(); }
+    if (u.pathname === '/api/galat') { ok(); tutup = true; for (const i in W) W[i].p.kill(); mati('Galat di halaman:\n' + b.toString()); } s.writeHead(404); s.end(); }); return; }
+  const p = path.resolve(WEB, '.' + decodeURIComponent(u.pathname)); if (!p.startsWith(WEB + path.sep) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(p).pipe(s); });
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'render-')), dtk = (x) => `${Math.floor(x / 60)}:${String(Math.round(x) % 60).padStart(2, '0')}`, TTY = process.stdout.isTTY; let cetak = 0;
+const laju = () => { const n = Date.now(); if (n - cetak < (TTY ? 500 : 20000) && sisa.size) return; cetak = n; const v = (siap - 1) / Math.max(0.5, (n - t0) / 1000), p = siap / TOT; process.stdout.write(`${TTY ? '\r' : ''}${'█'.repeat(Math.round(p * 24)).padEnd(24, '░')} ${siap}/${TOT} frame  ${v.toFixed(1)} fps  sisa ${v > 0 ? dtk(sisa.size / v) : '-'}   ${TTY ? '' : '\n'}`); };
+const buka = (i) => { const a = ['--user-data-dir=' + path.join(tmp, 'w' + i), '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-sync', '--disable-component-update', '--disable-background-networking', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', '--mute-audio', '--ignore-gpu-blocklist', '--enable-gpu', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--window-size=' + (layar === 'headless' ? '1080,1920' : '420,760'), '--force-device-scale-factor=1'];
+  if (layar === 'headless') a.push('--headless=new'); if (MAC) a.push('--use-angle=metal'); if (!MAC && !WIN) a.push('--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'); a.push(`http://127.0.0.1:${srv.address().port}/render.html?w=${i}${arg('polos') ? '&polos=1' : ''}${UK[uk]}`);
+  const p = spawn(CR, a, { stdio: 'ignore' }), c = (W[i] ||= { ulang: 0 }); c.p = p; c.t = Date.now(); p.on('error', (e) => mati('Chrome gagal dibuka: ' + e.message)); p.on('exit', () => { if (tutup || !sisa.size) return; const h = (pegang[i] || []).filter((f) => sisa.has(f)); pegang[i] = null; if (h.length) antre.unshift(h); if (++c.ulang > 6) mati('Chrome terus tertutup. Coba: node render.mjs --jendela 1'); setTimeout(() => buka(i), 600); }); };
+const jaga = setInterval(() => { for (const i in W) if (Date.now() - W[i].t > 180000) W[i].p.kill('SIGKILL'); }, 5000);
+process.on('SIGINT', () => { tutup = true; for (const i in W) W[i].p.kill(); console.log('\nDihentikan. Jalankan lagi perintah yang sama untuk melanjutkan.'); process.exit(0); });
+// ---------- jadikan video ----------
+const jalankan = (a) => new Promise((r) => { const p = spawn('ffmpeg', a, { stdio: ['ignore', 'ignore', 'pipe'] }); let e = ''; p.stderr.on('data', (d) => { e = (e + d).slice(-1500); }); p.on('exit', (c) => r([c, e])); });
+const video = async () => { const o = path.join(AKAR, 'hasil', `${FILM.nama}${kecil ? '-pratinjau' : ''}.mp4`), E = spawnSync('ffmpeg', ['-hide_banner', '-encoders'], { encoding: 'utf8', maxBuffer: 1e7 }).stdout || '', P = [], suara = ['audio.m4a', 'final.wav'].map((n) => path.join(AKAR, n)).find((p) => fs.existsSync(p)); if (E.includes('h264_videotoolbox')) P.push(['-c:v', 'h264_videotoolbox', '-b:v', kecil ? '3M' : '18M', '-profile:v', 'high', '-allow_sw', '1']); if (E.includes('libx264')) P.push(['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18']); if (!P.length) mati('ffmpeg ini tidak punya encoder H.264. Pasang ulang dengan: ' + (WIN ? 'winget install Gyan.FFmpeg' : 'brew install ffmpeg'));
+  for (const c of P) { const [x, e] = await jalankan(['-y', '-v', 'error', '-framerate', '30', '-i', path.join(DIR, '%04d.jpg'), ...(suara ? ['-i', suara] : []), '-vf', 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-map', '0:v', ...(suara ? ['-map', '1:a'] : []), ...c, '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', ...(suara ? ['-c:a', ...(suara.endsWith('.m4a') ? ['copy'] : ['aac', '-b:a', '256k']), '-shortest'] : []), '-movflags', '+faststart', o]); if (x === 0) return o; if (c === P[P.length - 1]) mati('ffmpeg gagal:\n' + e); } };
+let sudah = false; const mulai = Date.now(), beres = async () => { if (sudah) return; sudah = true; tutup = true; clearInterval(jaga); await new Promise((r) => setTimeout(r, 700)); for (const i in W) W[i].p.kill(); srv.close(); srv.closeAllConnections?.();
+  if (TOT) console.log(`\nGambar selesai dalam ${dtk((Date.now() - mulai) / 1000)}${cek ? ' di ' + DIR : ''}`); if (!cek && !arg('rentang')) { console.log('Menyusun video…'); fs.mkdirSync(path.join(AKAR, 'hasil'), { recursive: true }); const o = await video(); console.log('\n✓ Selesai, total ' + dtk((Date.now() - mulai) / 1000) + '\n  ' + o + '\n'); if (MAC) spawn('open', [path.join(AKAR, 'hasil')], { stdio: 'ignore' }); if (WIN) spawn('explorer', [path.join(AKAR, 'hasil')], { stdio: 'ignore' }); }
+  setTimeout(() => { try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5 }); } catch {} process.exit(0); }, 500); };
+console.log(`\n${FILM.judul}: ${TOT} frame${!cek && TOT < FILM.total ? ' (sisanya sudah ada)' : ''}, ${N} Chrome bersamaan${kecil ? ', pratinjau' : ''}${cek ? ', ukuran ' + uk : ''}\nChrome: ${CR}`);
+if (!sisa.size) beres(); else srv.listen(0, '127.0.0.1', () => { for (let i = 1; i <= Math.min(N, antre.length); i++) setTimeout(() => buka(i), (i - 1) * 700); });

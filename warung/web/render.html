@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><title>render</title><style>html,body{margin:0;background:#111}canvas{display:block;max-height:100vh}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>window.addEventListener('error',e=>{window.err=String(e.message)});window.addEventListener('unhandledrejection',e=>{window.err=String(e.reason&&e.reason.message||e.reason)});</script>
+<script type="module" src="main.js"></script>
+<script type="module">
+const Q = new URLSearchParams(location.search), w = Q.get('w') || '1', polos = Q.get('polos') === '1', post = (u, b) => fetch(u, { method: 'POST', body: b }), jeda = (t) => new Promise((r) => setTimeout(r, t));
+while (!window.ready) { if (window.err) { await post('/api/galat?w=' + w, window.err); throw new Error(window.err); } await jeda(30); }
+const c = document.getElementById('c'), S = polos ? [] : await fetch('subs.json').then((r) => (r.ok ? r.json() : [])).catch(() => []), K = c.width / 1080, d = document.createElement('canvas'); d.width = c.width; d.height = c.height; const g = d.getContext('2d');
+{ const gl = c.getContext('webgl2'), x = gl && gl.getExtension('WEBGL_debug_renderer_info'); await post('/api/info?w=' + w, x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'tidak diketahui'); }
+/** subtitle: kapital besar, kata kunci kuning, muncul memantul */
+const teks = (t) => { const q = S.find(([a, b]) => t >= a && t < b); if (!q) return; const u = t - q[0], z = u < 0.07 ? 0.8 + 0.28 * u / 0.07 : u < 0.14 ? 1.08 - 0.08 * (u - 0.07) / 0.07 : 1, sisa = q[1] - t, zz = z * (sisa < 0.05 ? 0.9 + 0.1 * sisa / 0.05 : 1); let on = 0; const L = q[2].split('\\N').map((l) => { const r = []; l.split('*').forEach((s, i) => { if (i) on ^= 1; if (s) r.push([s, on]); }); return r; });
+  g.save(); g.scale(K, K); g.font = '104px Lilita'; g.lineJoin = 'round'; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  const lebar = Math.max(...L.map((r) => r.reduce((a, [s]) => a + g.measureText(s).width, 0))), k = Math.min(1, 930 / lebar); g.translate(540, 1920 * (q[3] || 0.75)); g.scale(zz * k, zz * k);
+  const baris = L.map((r, i) => { const wd = r.map(([s]) => g.measureText(s).width), W = wd.reduce((a, b) => a + b, 0); let x = -W / 2; return r.map(([s, e], j) => { const o = [s, e, x, 37 + (i - (L.length - 1) / 2) * 110]; x += wd[j]; return o; }); }).flat();
+  g.lineWidth = 27; g.strokeStyle = '#14101c'; for (const dy of [9, 0]) for (const [s, , x, y] of baris) g.strokeText(s, x, y + dy); for (const [s, e, x, y] of baris) { g.fillStyle = e ? '#FFD92E' : '#ffffff'; g.fillText(s, x, y); } g.restore(); };
+const blob = (q, png) => new Promise((r) => (png ? q.toBlob(r, 'image/png') : q.toBlob(r, 'image/jpeg', 0.95))), jalan = new Set();
+const kirim = (n, b) => { const p = post(`/api/f?n=${n}&w=${w}`, b).then(() => jalan.delete(p)); jalan.add(p); };
+try { for (;;) { const J = await (await fetch('/api/next?w=' + w)).json(); if (J.selesai) break; if (J.tunggu) { await jeda(400); continue; }
+  for (const f of J.f) { window.renderFrame(f); g.drawImage(c, 0, 0); if (f >= 0) teks(f / 30 + 1e-4); kirim(f, await blob(d, f < 0)); if (jalan.size > 5) await Promise.race(jalan); } await Promise.all(jalan); if (window.PERINGATAN && window.PERINGATAN.size) { await post('/api/awas?w=' + w, [...window.PERINGATAN].join('\n')); window.PERINGATAN.clear(); } }
+} catch (e) { await post('/api/galat?w=' + w, (e && e.stack || String(e)).split('\n').slice(0, 4).join('\n')); }
+document.title = 'selesai';
+</script></body></html>
