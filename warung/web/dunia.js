@@ -25,10 +25,11 @@ function warung(A, nama, isi, gelap) {
   for (const s of [-1, 1]) add(bx(0.13, 2.55, 0.13, 1, 0.02), kayuTua, s * 1.42, 1.32, 1.0, g);
   add(bx(3.55, 0.09, 2.75, 1.5), S('seng', gelap ? '#a86a52' : '#c87a5a', 0.6, { m: 0.2 }), 0, 2.78, 0.12, g, [0.16, 0, 0]);
   add(bx(3.55, 0.16, 0.08, 1.4), kayu, 0, 2.56, 1.42, g);
-  // meja etalase depan
-  add(bx(2.85, 0.72, 0.72, 1.6, 0.02), S('kayu', '#e0b088', 0.7), 0, 0.48, 0.62, g);
-  add(bx(3.0, 0.07, 0.86, 1.4, 0.015), S('kayu', '#f0d0a8', 0.6), 0, 0.88, 0.62, g);
-  add(bx(2.5, 0.42, 0.04, 1.6), S('', '#bfe3f2', 0.08, { m: 0.3, env: 1.6 }), 0, 0.52, 0.99, g); // kaca etalase
+  // Meja etalase depan sengaja rendah (permukaan ±0,68 m) agar badan,
+  // celemek, dan buku utang Bu Sari terbaca dari belakang etalase.
+  add(bx(2.85, 0.5, 0.72, 1.6, 0.02), S('kayu', '#e0b088', 0.7), 0, 0.37, 0.62, g);
+  add(bx(3.0, 0.07, 0.86, 1.4, 0.015), S('kayu', '#f0d0a8', 0.6), 0, 0.655, 0.62, g);
+  add(bx(2.5, 0.3, 0.04, 1.6), S('', '#bfe3f2', 0.08, { m: 0.3, env: 1.6 }), 0, 0.4, 0.99, g); // kaca etalase
   // rak belakang tiga tingkat
   for (const y of [1.05, 1.48, 1.91]) add(bx(2.65, 0.06, 0.42, 1.4, 0.01), kayu, 0, y, -0.72, g);
   for (const s of [-1, 1]) add(bx(0.07, 1.25, 0.42, 1), kayuTua, s * 1.3, 1.48, -0.72, g);
@@ -42,17 +43,17 @@ function warung(A, nama, isi, gelap) {
       else add(bx(0.17, 0.27, 0.16, 1, 0.015), S('plester', warna[(i + tingkat * 2) % 8], 0.8), x, y + 0.165, -0.72, g, [0, (i % 3 - 1) * 0.08, 0]);
     }
     // gorengan di etalase + toples kerupuk + gelas kopi
-    for (let i = 0; i < (isi === 2 ? 10 : 3); i++) add(sp(0.075, 12), S('', i % 2 ? '#d98a3a' : '#c9742a', 0.75), -0.95 + (i % 5) * 0.22, 0.98 + Math.floor(i / 5) * 0.09, 0.62 + (i % 2) * 0.12, g);
-    add(cy(0.17, 0.15, 0.42, 20), S('', '#f2efe6', 0.25, { env: 1.2 }), 1.08, 1.13, 0.58, g);
-    add(cy(0.18, 0.18, 0.05, 20), S('', '#e2473f', 0.45), 1.08, 1.36, 0.58, g);
-    for (let i = 0; i < 4; i++) add(cy(0.045, 0.036, 0.11, 14), S('', i % 2 ? '#5a3420' : '#f4efe4', 0.3), 0.45 + i * 0.14, 0.97, 0.82, g);
+    for (let i = 0; i < (isi === 2 ? 10 : 3); i++) add(sp(0.075, 12), S('', i % 2 ? '#d98a3a' : '#c9742a', 0.75), -0.95 + (i % 5) * 0.22, 0.745 + Math.floor(i / 5) * 0.09, 0.62 + (i % 2) * 0.12, g);
+    add(cy(0.17, 0.15, 0.42, 20), S('', '#f2efe6', 0.25, { env: 1.2 }), 1.08, 0.9, 0.58, g);
+    add(cy(0.18, 0.18, 0.05, 20), S('', '#e2473f', 0.45), 1.08, 1.13, 0.58, g);
+    for (let i = 0; i < 4; i++) add(cy(0.045, 0.036, 0.11, 14), S('', i % 2 ? '#5a3420' : '#f4efe4', 0.3), 0.45 + i * 0.14, 0.745, 0.82, g);
     // rentengan sachet menggantung
     for (let i = 0; i < (isi === 2 ? 7 : 3); i++) add(bx(0.16, 0.24, 0.02, 1), S('plester', warna[i % 8], 0.85), -1.05 + i * 0.35, 2.22, 0.92, g, [0, 0, (i % 3 - 1) * 0.07]);
   } else {
     // satu toples kosong terbalik + nampan kosong: rak benar-benar habis
     add(cy(0.15, 0.17, 0.4, 18), S('', '#d8d2c4', 0.3), -0.95, 1.28, -0.72, g, [0, 0, 1.45]);
-    add(bx(0.85, 0.04, 0.5, 1, 0.01), S('', '#b9bec8', 0.35, { m: 0.6 }), -0.55, 0.94, 0.62, g);
-    add(cy(0.045, 0.036, 0.11, 14), S('', '#f4efe4', 0.3), 0.72, 0.97, 0.78, g, [0, 0, 1.5]);
+    add(bx(0.85, 0.04, 0.5, 1, 0.01), S('', '#b9bec8', 0.35, { m: 0.6 }), -0.55, 0.71, 0.62, g);
+    add(cy(0.045, 0.036, 0.11, 14), S('', '#f4efe4', 0.3), 0.72, 0.74, 0.78, g, [0, 0, 1.5]);
   }
   // galon + kardus + pot di sisi warung
   add(cy(0.16, 0.19, 0.48, 18), S('', '#7fc4e8', 0.25, { env: 1.1 }), -1.72, 0.24, 0.72, g);
