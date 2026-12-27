@@ -8,7 +8,10 @@ export function bangun(scene) {
   warung(A, 'warungBuka', 2, false);
   warung(A, 'warungSepi', 1, false);
   warung(A, 'warungKosong', 0, true);
-  papanTutup(A); bukuBesar(A); celenganBesar(A); celenganPecah(A); tumpukanUang(A); bangkuK(A); kamarDimas(A);
+  papanTutup(A); bukuBesar(A); celenganBesar(A); celenganPecah(A); belahanCelengan(A,'celenganKiri',true); belahanCelengan(A,'celenganKanan',false);
+  serpihanCelengan(A,'serpihA',0); serpihanCelengan(A,'serpihB',1); serpihanCelengan(A,'serpihC',2);
+  lembarUang(A,'lembarA',0); lembarUang(A,'lembarB',1); lembarUang(A,'lembarC',2); koinCelengan(A,'koinA'); koinCelengan(A,'koinB');
+  tumpukanUang(A); bangkuK(A); kamarDimas(A);
   return A.selesai();
 }
 /** Warung menghadap +z. isi: 2 penuh, 1 menipis, 0 kosong/gelap.
@@ -35,7 +38,7 @@ function warung(A, nama, isi, gelap) {
       add(bx(0.16, 0.026, 0.03, 1, 0.004), plastik(fg), 0, sy, 0, h);
       for (let i = 0; i < 7; i++) add(bx(0.012, 0.03, 0.032), plastik(bg), -0.066 + i * 0.022, sy, 0, h);
     }
-    lab(t, '#fff6e2', fg, 0.125, 0.125, 0, 0.005, 0.015, h, t.length > 5 ? 64 : 88);
+    lab(t, '#fff6e2', fg, 0.125, 0.125, 0, 0.005, 0.022, h, t.length > 5 ? 64 : 88);
     add(pl(0.032, 0.17), S('', '#ffffff', 0.15, { tr: 0.16, env: 1.6 }), -0.045, 0, 0.016, h, [0, 0, 0.28]);
     return h;
   };
@@ -46,7 +49,7 @@ function warung(A, nama, isi, gelap) {
     add(cy(0.02, r, tinggi * 0.2, 18), S('', warna, 0.16, { env: 1.5 }), 0, tinggi * 0.72, 0, h);
     add(cy(0.02, 0.02, tinggi * 0.14, 14), S('', warna, 0.16, { env: 1.5 }), 0, tinggi * 0.88, 0, h);
     add(cy(0.026, 0.026, 0.035, 14), plastik(tutupW), 0, tinggi * 0.97, 0, h);
-    lab(t, '#fff6e2', tutupW, 0.085, 0.11, 0, tinggi * 0.32, r + 0.002, h, 72);
+    lab(t, '#fff6e2', tutupW, 0.085, 0.11, 0, tinggi * 0.32, r + 0.009, h, 72);
     add(pl(0.018, tinggi * 0.5), S('', '#ffffff', 0.1, { tr: 0.22, env: 1.8 }), -r * 0.55, tinggi * 0.34, r * 0.82, h, [0, -0.5, 0.06]);
     return h;
   };
@@ -57,7 +60,7 @@ function warung(A, nama, isi, gelap) {
     add(cy(r * 1.01, r * 1.01, tinggi * 0.62, 20), S('plester', bg, 0.7), 0, tinggi / 2, 0, h);
     add(tor(r * 0.96, 0.008, Math.PI * 2, 24), logam, 0, tinggi - 0.004, 0, h, [Math.PI / 2, 0, 0]);
     add(tor(r * 0.96, 0.008, Math.PI * 2, 24), logam, 0, 0.006, 0, h, [Math.PI / 2, 0, 0]);
-    lab(t, '#fff6e2', fg, r * 1.5, tinggi * 0.5, 0, tinggi / 2, r + 0.003, h, 76);
+    lab(t, '#fff6e2', fg, r * 1.5, tinggi * 0.5, 0, tinggi / 2, r + 0.009, h, 76);
     return h;
   };
   // Kotak kemasan (teh/susu/mi/roti): label depan + garis lipatan atas.
@@ -65,7 +68,7 @@ function warung(A, nama, isi, gelap) {
     const h = G(x, y, z, g); h.rotation.y = ry;
     add(bx(w, hgt, d, 1, 0.01), S('plester', bg, 0.72), 0, hgt / 2, 0, h);
     add(bx(w * 1.01, 0.022, d * 1.01, 1, 0.004), plastik(fg), 0, hgt - 0.012, 0, h);
-    lab(t, '#fff6e2', fg, w * 0.82, hgt * 0.58, 0, hgt * 0.48, d / 2 + 0.002, h, t.length > 4 ? 66 : 92);
+    lab(t, '#fff6e2', fg, w * 0.82, hgt * 0.58, 0, hgt * 0.48, d / 2 + 0.008, h, t.length > 4 ? 66 : 92);
     return h;
   };
   // Toples kaca berisi kerupuk/permen, tutup berulir.
@@ -282,9 +285,11 @@ function warung(A, nama, isi, gelap) {
   // papan harga di tiang kiri depan (terbaca, tidak tertutup tokoh tengah),
   // kalender/poster dinding samping, papan nama warung
   add(pl(0.48, 0.62), papan('KOPI 5RB\nTEH 4RB\nGORENGAN 1RB', 520, 680, '#fff6e2', '#5a3420', 74, { tepi: '#c9342c' }), -1.16, 1.5, 1.18, g, [0, 0.1, 0]);
-  add(pl(0.46, 0.58), papan('2026\nDESEMBER', 460, 580, '#ffffff', '#c9342c', 92, { tepi: '#2f6f9f' }), 1.43, 1.78, 0.18, g, [0, -Math.PI / 2, 0]);
-  add(pl(0.58, 0.42), papan('NGOPI\nDULU', 580, 420, '#f0b02a', '#5a3420', 104, { tepi: '#fff6e2' }), -1.43, 1.86, -0.25, g, [0, Math.PI / 2, 0]);
-  add(pl(2.12, 0.44), papan('WARUNG\nBU SARI', 900, 360, gelap ? '#6a4a3a' : '#2f7a4a', '#fff3d6', 118, { tepi: '#fff3d6' }), -0.05, 2.3, 1.54, g);
+  add(pl(0.46, 0.58), papan('2026\nDESEMBER', 460, 580, '#ffffff', '#c9342c', 92, { tepi: '#2f6f9f' }), 1.408, 1.78, 0.18, g, [0, -Math.PI / 2, 0]);
+  add(pl(0.58, 0.42), papan('NGOPI\nDULU', 580, 420, '#f0b02a', '#5a3420', 104, { tepi: '#fff6e2' }), -1.408, 1.86, -0.25, g, [0, Math.PI / 2, 0]);
+  // Nama warung satu identitas di semua keadaan: selalu hijau, termasuk
+  // kosong/tutup. Keadaan gelap ditunjukkan interior/lampu, bukan ganti warna.
+  add(pl(2.12, 0.44), papan('WARUNG\nBU SARI', 900, 360, '#2f7a4a', '#fff3d6', 118, { tepi: '#fff3d6' }), -0.05, 2.3, 1.54, g);
 }
 
 /** Kamar Dimas: interior berbeda jelas dari gang/warung. Menghadap +z. */
@@ -349,9 +354,9 @@ function kamarDimas(A) {
   add(cy(.025,.025,.85,10), S('', '#4a4450',.6), 2.0,.55,-.15,g);
   add(cy(.34,.34,.07,24), S('', '#d8dee8',.45,{m:.25}), 2.0,1.12,-.15,g,[Math.PI/2,0,0]);
   gab(g);
-  add(pl(.78,1.0), papan('SEMANGAT!\nPAGI INI', 620, 800, '#2f6f9f', '#fff6e2', 104, { tepi:'#f0b02a' }), .18,1.72,-1.48,g);
-  add(pl(.48,.62), papan('2026\nDESEMBER', 480, 620, '#ffffff', '#c9342c', 96, { tepi:'#2f6f9f' }), 1.02,1.72,-1.48,g);
-  add(pl(.62,.44), papan('KELUARGA', 620, 440, '#f0dfb8', '#5a3420', 92, { tepi:'#8a5a34' }), -2.23,1.85,-.25,g,[0,Math.PI/2,0]);
+  add(pl(.78,1.0), papan('SEMANGAT!\nPAGI INI', 620, 800, '#2f6f9f', '#fff6e2', 104, { tepi:'#f0b02a' }), .18,1.72,-1.455,g);
+  add(pl(.48,.62), papan('2026\nDESEMBER', 480, 620, '#ffffff', '#c9342c', 96, { tepi:'#2f6f9f' }), 1.02,1.72,-1.455,g);
+  add(pl(.62,.44), papan('KELUARGA', 620, 440, '#f0dfb8', '#5a3420', 92, { tepi:'#8a5a34' }), -2.205,1.85,-.25,g,[0,Math.PI/2,0]);
 }
 function papanTutup(A) {
   const { S, add, bx, gab, pr, papan, pl } = A, g = pr('papanTutup');
@@ -408,21 +413,51 @@ function bahanCelengan(A, pecah = false) {
   const tekstur = cv(720, 560, (g) => {
     g.clearRect(0, 0, 720, 560);
     if (!pecah) { gambarAyam(g); return; }
-    // Pecahan digambar dari ayam yang sama, dibelah retakan zigzag lalu
-    // kedua belahan digeser/dimiringkan sedikit di atas meja.
-    const belah = (kiri) => {
-      g.save();
+    // Pecahan digambar sebagai dua cangkang terbuka yang terpisah jauh:
+    // kiri ekor+badan, kanan kepala+badan, rongga gelap dan bibir patahan
+    // zigzag menghadap kamera. Bukan siluet ayam utuh.
+    const tinta = '#241726', badanW = '#c47a2c', gelap = '#965a24', merah = '#e2473f';
+    const bentukPecah = (isi, garis = 22) => { g.fillStyle = isi; g.fill(); if (garis) { g.strokeStyle = '#241726'; g.lineWidth = garis; g.stroke(); } };
+    const elipsPecah = (x, y, rx, ry, isi, garis = 20, putar = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, putar, 0, Math.PI * 2); bentukPecah(isi, garis); };
+    const poligonPecah = (titik, isi, garis = 18) => { g.beginPath(); titik.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = isi; g.fill(); g.strokeStyle = '#241726'; g.lineWidth = garis; g.stroke(); };
+    const cangkang = (kiri) => {
+      g.save(); g.translate(kiri ? 238 : 482, 330); g.rotate(kiri ? -0.18 : 0.2);
+      g.lineJoin = g.lineCap = 'round';
+      if (kiri) for (const [y, ujung] of [[-92, -190], [-38, -218], [18, -176]])
+        poligonPecah([[-92, y], [ujung, y - 58], [-86, y + 48]], gelap, 18);
+      const grad = g.createLinearGradient(-150, -130, 150, 140);
+      grad.addColorStop(0, '#d89438'); grad.addColorStop(.55, badanW); grad.addColorStop(1, '#8a5020');
       g.beginPath();
-      if (kiri) { g.moveTo(0, 0); g.lineTo(386, 0); g.lineTo(348, 110); g.lineTo(402, 205); g.lineTo(344, 310); g.lineTo(398, 430); g.lineTo(360, 560); g.lineTo(0, 560); }
-      else { g.moveTo(386, 0); g.lineTo(720, 0); g.lineTo(720, 560); g.lineTo(360, 560); g.lineTo(398, 430); g.lineTo(344, 310); g.lineTo(402, 205); g.lineTo(348, 110); }
-      g.closePath(); g.clip();
-      g.translate(kiri ? -24 : 28, kiri ? 10 : 18); g.rotate(kiri ? -0.045 : 0.06);
-      gambarAyam(g); g.restore();
+      if (kiri) {
+        g.moveTo(92, -128); g.lineTo(48, -62); g.lineTo(104, -8); g.lineTo(44, 58); g.lineTo(96, 128);
+        g.quadraticCurveTo(-40, 178, -132, 92); g.quadraticCurveTo(-188, 0, -132, -92);
+        g.quadraticCurveTo(-40, -168, 92, -128);
+      } else {
+        g.moveTo(-92, -128); g.lineTo(-48, -62); g.lineTo(-104, -8); g.lineTo(-44, 58); g.lineTo(-96, 128);
+        g.quadraticCurveTo(40, 178, 132, 92); g.quadraticCurveTo(188, 0, 132, -92);
+        g.quadraticCurveTo(40, -168, -92, -128);
+      }
+      g.closePath(); bentukPecah(grad, 24);
+      // rongga dalam + bibir patahan terang
+      g.beginPath(); g.ellipse(kiri ? 58 : -58, 0, 42, 104, kiri ? -0.12 : 0.12, 0, Math.PI * 2);
+      g.fillStyle = '#2a1810'; g.fill(); g.strokeStyle = '#f2d8a8'; g.lineWidth = 14; g.stroke();
+      elipsPecah(kiri ? -42 : 34, 8, 82, 54, gelap, 16, kiri ? -0.2 : 0.2);
+      g.strokeStyle = 'rgba(255,240,208,.92)'; g.lineWidth = 12;
+      g.beginPath(); g.arc(kiri ? -52 : 24, 8, 38, Math.PI * .15, Math.PI * .85); g.stroke();
+      if (!kiri) {
+        elipsPecah(118, -104, 62, 56, badanW, 20);
+        poligonPecah([[168, -116], [238, -88], [168, -58]], merah, 16);
+        for (const [x, y] of [[88, -164], [122, -178], [156, -162]]) elipsPecah(x, y, 24, 34, merah, 15);
+        elipsPecah(156, -28, 20, 32, merah, 15);
+        g.fillStyle = tinta; g.beginPath(); g.arc(132, -110, 12, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#fff6e2'; g.beginPath(); g.arc(137, -115, 4, 0, Math.PI * 2); g.fill();
+      }
+      g.restore();
     };
-    belah(true); belah(false);
+    cangkang(true); cangkang(false);
     // serpihan tanah liat bersih di kaki belahan
     g.lineJoin = 'round';
-    for (const [x, y, s, c] of [[238, 520, 34, '#c47a2c'], [338, 536, 26, '#965a24'], [452, 526, 30, '#c47a2c'], [540, 540, 22, '#965a24']]) {
+    for (const [x, y, s, c] of [[168, 516, 42, '#c47a2c'], [258, 536, 32, '#965a24'], [360, 522, 38, '#d89438'], [462, 538, 30, '#965a24'], [556, 518, 40, '#c47a2c'], [318, 492, 24, '#8a5020'], [420, 492, 22, '#c47a2c']]) {
       g.beginPath(); g.moveTo(x - s, y); g.lineTo(x, y - s * 0.72); g.lineTo(x + s, y); g.closePath();
       g.fillStyle = c; g.fill(); g.strokeStyle = '#241726'; g.lineWidth = 13; g.stroke();
     }
@@ -455,6 +490,88 @@ function bangkuK(A) {
 function celenganPecah(A) {
   const { pr } = A, g = pr('celenganPecah');
   kartuCelengan(A, g, true);
+}
+
+/** Satu belahan celengan sebagai kartu sendiri agar bisa terbang, berputar,
+ *  memantul, dan reda terpisah dari belahan lain (revisi naturalitas pecah).
+ *  Kiri = ekor+badan, kanan = kepala+badan; rongga gelap + bibir zigzag. */
+function belahanCelengan(A, nama, kiri) {
+  const { pr, add, pl, sp, S, THREE, cv } = A, g = pr(nama);
+  const tinta = '#241726', badanW = '#c47a2c', gelap = '#965a24', merah = '#e2473f';
+  const tekstur = cv(520, 460, (c) => {
+    c.clearRect(0, 0, 520, 460); c.lineJoin = c.lineCap = 'round';
+    const bentuk = (isi, garis = 20) => { c.fillStyle = isi; c.fill(); if (garis) { c.strokeStyle = tinta; c.lineWidth = garis; c.stroke(); } };
+    const elips = (x, y, rx, ry, isi, garis = 18, putar = 0) => { c.beginPath(); c.ellipse(x, y, rx, ry, putar, 0, Math.PI * 2); bentuk(isi, garis); };
+    const poligon = (titik, isi, garis = 16) => { c.beginPath(); titik.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); bentuk(isi, garis); };
+    c.save(); c.translate(260, 238);
+    if (kiri) for (const [y, ujung] of [[-78, -218], [-24, -242], [30, -196]])
+      poligon([[-104, y], [ujung, y - 52], [-98, y + 44]], gelap, 17);
+    const grad = c.createLinearGradient(-160, -140, 160, 150);
+    grad.addColorStop(0, '#d89438'); grad.addColorStop(.55, badanW); grad.addColorStop(1, '#8a5020');
+    c.beginPath();
+    if (kiri) {
+      c.moveTo(118, -132); c.lineTo(66, -66); c.lineTo(126, -10); c.lineTo(62, 56); c.lineTo(118, 132);
+      c.quadraticCurveTo(-30, 188, -138, 96); c.quadraticCurveTo(-198, 0, -138, -96);
+      c.quadraticCurveTo(-30, -176, 118, -132);
+    } else {
+      c.moveTo(-118, -132); c.lineTo(-66, -66); c.lineTo(-126, -10); c.lineTo(-62, 56); c.lineTo(-118, 132);
+      c.quadraticCurveTo(30, 188, 138, 96); c.quadraticCurveTo(198, 0, 138, -96);
+      c.quadraticCurveTo(30, -176, -118, -132);
+    }
+    c.closePath(); bentuk(grad, 23);
+    // rongga dalam menghadap belahan lain + bibir patahan terang
+    c.beginPath(); c.ellipse(kiri ? 74 : -74, 0, 40, 108, kiri ? -0.1 : 0.1, 0, Math.PI * 2);
+    c.fillStyle = '#2a1810'; c.fill(); c.strokeStyle = '#f2d8a8'; c.lineWidth = 13; c.stroke();
+    // sayap bersih + garis bulu
+    elips(kiri ? -44 : 30, 14, 84, 56, gelap, 16, kiri ? -0.2 : 0.18);
+    c.strokeStyle = 'rgba(255,240,208,.92)'; c.lineWidth = 12;
+    c.beginPath(); c.arc(kiri ? -54 : 20, 14, 40, Math.PI * .15, Math.PI * .85); c.stroke();
+    if (!kiri) {
+      elips(126, -108, 64, 58, badanW, 20);
+      poligon([[178, -120], [250, -90], [178, -60]], merah, 16);
+      for (const [x, y] of [[96, -168], [130, -184], [164, -168]]) elips(x, y, 25, 35, merah, 15);
+      elips(166, -30, 21, 33, merah, 15);
+      c.fillStyle = tinta; c.beginPath(); c.arc(140, -114, 12, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fff6e2'; c.beginPath(); c.arc(145, -119, 4, 0, Math.PI * 2); c.fill();
+      // sisa celah koin di punggung belahan kepala
+      c.strokeStyle = tinta; c.lineWidth = 16; c.beginPath(); c.moveTo(-30, -142); c.lineTo(58, -150); c.stroke();
+    } else {
+      c.strokeStyle = tinta; c.lineWidth = 16; c.beginPath(); c.moveTo(-58, -150); c.lineTo(30, -142); c.stroke();
+    }
+    c.restore();
+  });
+  const bayang = add(sp(0.2, 24), S('', '#241726', 1, { tr: 0.28 }), 0, 0.01, -0.02, g);
+  bayang.scale.set(1.25, 0.035, 0.45); bayang.castShadow = false; bayang.userData.lepas = 1;
+  const kartu = add(pl(0.56, 0.5), new THREE.MeshStandardMaterial({ map: tekstur, transparent: true,
+    alphaTest: 0.35, roughness: 0.62, side: THREE.DoubleSide }), 0, 0.25, 0, g);
+  kartu.castShadow = false; kartu.receiveShadow = false; kartu.userData.lepas = 1;
+}
+/** Serpihan tanah liat kecil yang beterbangan lalu diam di meja. */
+function serpihanCelengan(A, nama, varian) {
+  const { pr, add, pl, THREE, cv } = A, g = pr(nama);
+  const warna = ['#c47a2c', '#965a24', '#d89438'][varian % 3];
+  const tekstur = cv(160, 140, (c) => {
+    c.clearRect(0, 0, 160, 140); c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(18, 116); c.lineTo(74, 18); c.lineTo(142, 96); c.lineTo(96, 126); c.closePath();
+    c.fillStyle = warna; c.fill(); c.strokeStyle = '#241726'; c.lineWidth = 13; c.stroke();
+    c.beginPath(); c.moveTo(74, 18); c.lineTo(88, 84); c.strokeStyle = '#f2d8a8'; c.lineWidth = 9; c.stroke();
+  });
+  const kartu = add(pl(0.13, 0.115), new THREE.MeshStandardMaterial({ map: tekstur, transparent: true,
+    alphaTest: 0.35, roughness: 0.65, side: THREE.DoubleSide }), 0, 0.055, 0, g);
+  kartu.castShadow = false; kartu.userData.lepas = 1;
+}
+/** Selembar uang yang meluncur keluar dari celengan pecah. */
+function lembarUang(A, nama, varian) {
+  const { pr, add, pl, papan } = A, g = pr(nama);
+  const kartu = add(pl(0.3, 0.17), papan('Rp', 340, 190, ['#7fcf86', '#a8e0a0', '#5fb877'][varian % 3],
+    '#2f7a48', 104, { tepi: '#2f7a48' }), 0, 0.085, 0, g);
+  kartu.castShadow = false; kartu.userData.lepas = 1;
+}
+/** Koin emas yang menggelinding/bertumpuk di meja. */
+function koinCelengan(A, nama) {
+  const { pr, add, cy, S, gab } = A, g = pr(nama);
+  add(cy(0.04, 0.04, 0.012, 20), S('', '#f2c94c', 0.28, { m: 0.75, env: 1.4 }), 0, 0.04, 0, g, [Math.PI / 2, 0, 0]);
+  gab(g);
 }
 /** Uang kertas + koin yang keluar dari celengan, bertumpuk DI ATAS meja.
  *  Bidang uang dijaga di dalam tapak meja (x -0,24..0,24, z -0,17..0,17);
