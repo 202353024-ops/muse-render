@@ -230,18 +230,20 @@ const N = {
     { ...tutup(s), ...daun(s,-1.5,-3.9,0.5) },
     { ap:0.0013, hand:1.2, keys:[[31.27,[0.3,1.3+bob,-6.55+4.55],[0.25,1.1,-7.75],50,1.2],
       [32.6,[0.42,1.36+bob,z+4.55],[0.25,1.1,z-1.2],50,-1.2,'lin']] }); },
-  // 8B Ambil celengan: celengan ayam di bangku, Dimas meraih sebelum "celengan" (32,98),
-  // lalu mengangkatnya dengan dua tangan (kontak tangan-celengan), koin bergemerincing.
-  '8B': (f,l,s) => { const ambil = s>=33.05; return adegan(s,null,null,[0.7,1.0,-6.7],
+  // 8B Ambil celengan DI KAMAR DIMAS (revisi U4): potongan jelas dari gang
+  // ke interior rumah — kasur, jendela, poster, lemari, meja belajar.
+  // Celengan ayam di atas meja diraih sebelum "celengan" (32,98), lalu
+  // diangkat dua tangan dengan kontak tangan-celengan yang terbaca.
+  '8B': (f,l,s) => { const ambil = s>=33.05; return adegan(s,null,null,[12.05,1.02,-8.65],
     [m({ ...DIMAS, expr:'fokus', L:'down', L2:'carry', lk:P(s,33.0), R:'reach', R2:'hold', rk:P(s,33.0),
-        ...(ambil?{hr:'celengan'}:{}), nd:q(12-9*E(s,33.05,33.45)), facing:0.25, look:0.35,
-        cr:q(anc(s,32.92)+reda(s,33.3)), headTilt:goyangKepala(s,33.08) },[0.45,0,-6.45]),
-     ...(ambil?[]:[X('fxSpark',{k:0.6},[0.97,1.08,-6.9],0.22)])],
-    { ...KOSONG, bangkuK:{ p:[1.0,0,-7.0], r:[0,-0.3,0] }, kardusG:KARDUS,
-      ...(ambil?{}:{ celenganBesar:{ p:[0.97,0.5,-6.92], r:[0,-0.5,0], s:0.55 } }),
-      ...daun(s,1.85,-5.0,0.5) },
-    { ap:0.0015, keys:[[32.6,[-0.35,1.32,-3.6],[0.55,1.0,-6.7],50,-2],[33.0,[-0.12,1.42,-4.1],[0.65,1.0,-6.7],47,1,'snap'],
-      [33.57,[0.0,1.46,-4.3],[0.7,1.05,-6.7],47,0.5,'lin']] }); },
+        ...(ambil?{hr:'celengan'}:{}), nd:q(12-9*E(s,33.05,33.45)), facing:0.55, look:0.7,
+        cr:q(anc(s,32.92)+reda(s,33.3)), headTilt:goyangKepala(s,33.08) },[11.88,0,-8.35]),
+     ...(ambil?[]:[X('fxSpark',{k:0.6},[12.62,1.18,-9.0],0.22)])],
+    { kamarDimas:{ p:[12,0,-8], r:[0,0,0] },
+      ...(ambil?{}:{ celenganBesar:{ p:[12.62,0.815,-9.02], r:[0,-0.5,0], s:0.5 } }) },
+    { ap:0.0015, light:PAGI, keys:[[32.6,[11.55,1.58,-4.15],[12.0,1.02,-8.65],56,-2],
+      [33.0,[11.68,1.62,-4.55],[12.05,1.02,-8.65],54,1,'snap'],
+      [33.57,[11.78,1.64,-4.75],[12.08,1.04,-8.65],54,0.5,'lin']] }); },
   // 8C Bayar semuanya: celengan diserahkan, berpindah tangan sebelum "semuanya" (34,38);
   // Pak RT + ojek menyaksikan di dalam frame, Bu Sari terkejut lalu memeluk celengan.
   '8C': (f,l,s) => { const pindah = s>=34.32; return adegan(s,null,null,[1.35,1.15,-8.0],
