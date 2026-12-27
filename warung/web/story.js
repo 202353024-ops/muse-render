@@ -34,7 +34,7 @@ const BUKA   = { warungBuka:WARUNG_POS, bangkuK:BANGKU, kardusG:KARDUS };
 const SEPIW  = { warungSepi:WARUNG_POS, bangkuK:BANGKU, kardusG:KARDUS };
 const KOSONG = { warungKosong:WARUNG_POS, bangkuK:BANGKU, kardusG:KARDUS };
 // Papan tutup bergoyang pelan kena angin; hentakan lebih besar sesudah kata "Tutup" (27,05).
-const tutup = (s) => ({ ...KOSONG, papanTutup:{ p:[1.78,1.5,-8.42], r:[0,-0.18, q(0.04+0.018*sin(s*1.7)+0.05*ring(s,27.02,1.4,2.2),3)] } });
+const tutup = (s) => ({ ...KOSONG, papanTutup:{ p:[1.6,1.5,-8.42], r:[0,-0.18, q(0.04+0.018*sin(s*1.7)+0.05*ring(s,27.02,1.4,2.2),3)] } });
 const MOTOR  = { motorA:{ p:[-1.2,0,-8.7], r:[0,0.55,0] } };
 // Revisi U2: di shot kerumunan motor parkir di ruang kosong kiri-depan,
 // tidak lagi bersembunyi di belakang warga/bangku.
@@ -88,8 +88,8 @@ const N = {
      ...daunJatuh(s,0.2,1.5,2.2,-5.4)],
     { ...tutup(s), ...daun(s,-1.25,-4.6,0.5) },
     { ap:0.0016, shake:kick(s,0.63,0.008), keys:[
-      [0,[0.05,1.32,-3.15],null,50,2],[0.5,[0.12,1.36,-3.35],null,50,2.5,'halus'],
-      [0.72,[0.3,1.44,-3.85],null,48,-1.5,'snap'],[1.53,[0.36,1.47,-4.0],null,48,-0.5,'lin']] }),
+      [0,[-0.25,1.36,-2.75],[0.95,1.25,-7.6],52,2],[0.5,[-0.15,1.4,-3.0],[0.95,1.25,-7.6],52,2.5,'halus'],
+      [0.72,[0.05,1.46,-3.45],[0.95,1.25,-7.6],50,-1.5,'snap'],[1.53,[0.12,1.48,-3.6],[0.95,1.25,-7.6],50,-0.5,'lin']] }),
   // 1B Lebar: kamera mundur mengungkap warung gelap; kepala menunduk sebelum "tutup" (3,13).
   '1B': (f,l,s) => adegan(s,null,null,[1.15,1.15,-8.2],
     [m({ ...DIMAS, expr:'panikDimas', L:'down', R:'down', nd:q(3+9*E(s,3.02,3.45)),
@@ -106,8 +106,8 @@ const N = {
      m({ ...SARI, expr:s<6.3?'ramah':'bingung', L:'down', R:'serve', R2:'down', rk:P(s,5.75),
         ...(serah?{}:{hr:'kopi'}), facing:-0.45, look:-0.6, cr:q(anc(s,5.5)), headTilt:goyangKepala(s,6.35) },SARI_SAMPING)],
     { ...BUKA, ...daun(s,-1.45,-5.0,0.45) },
-    { ap:0.0013, keys:[[3.5,[-0.15,1.5,-4.6],null,50,1.5],[5.5,[-0.35,1.48,-4.25],null,50,1,'halus'],
-      [5.78,[-0.5,1.46,-3.95],null,48,-1,'snap'],[7.53,[-0.55,1.5,-4.1],null,48,-0.5,'lin']] }); },
+    { ap:0.0013, keys:[[3.5,[0.55,1.62,-4.9],[2.3,1.35,-9.2],52,1.5],[5.2,[-0.45,1.55,-4.15],[1.55,1.25,-8.4],52,1,'halus'],
+      [5.78,[-0.72,1.52,-3.8],[1.5,1.22,-8.4],50,-1,'snap'],[7.53,[-0.8,1.55,-3.95],[1.5,1.22,-8.4],50,-0.5,'lin']] }); },
   // 2B Dekat: janji "Besok ya, Bu" (7,59); angkat gelas janji, balon muncul, Bu Sari geleng pelan.
   '2B': (f,l,s) => adegan(s,null,null,[0.95,1.3,-7.0],
     [m({ ...DIMAS, expr:'talk', open:q(0.25+0.45*abs(sin(s*10))), L:'down', R:'hold', R2:'up', rk:P(s,7.52),
@@ -116,7 +116,7 @@ const N = {
         headTilt:q(6*sin((s-8.05)*7)*E(s,8.05,8.25)*(1-E(s,8.55,8.9))) },SARI_SAMPING),
      ...balon('BESOK YA,\nBU?', [1.12,2.18,-6.9], 0.46, s-7.56, { n:1+Math.floor(Math.max(0,s-7.56)/0.22), f:-0.5 })],
     { ...BUKA, ...daun(s,1.85,-5.2,0.5) },
-    { ap:0.0016, keys:[[7.53,[0.0,1.4,-4.0],null,50,-2],[7.75,[0.14,1.46,-4.4],null,48,1,'snap'],[8.87,[0.2,1.48,-4.55],null,48,0.5,'lin']] }),
+    { ap:0.0016, keys:[[7.53,[-0.35,1.42,-3.55],[1.15,1.3,-7.6],52,-2],[7.75,[-0.18,1.48,-3.95],[1.15,1.3,-7.6],50,1,'snap'],[8.87,[-0.1,1.5,-4.1],[1.15,1.3,-7.6],50,0.5,'lin']] }),
   // 3A Pak RT masuk berjalan dari kiri, menunjuk sebelum "ngutang" (10,89);
   // Dimas menoleh kaget sebelum "Pak RT" (9,89), Bu Sari pasrah.
   '3A': (f,l,s) => adegan(s,null,null,[1.1,1.2,-8.0],
@@ -128,8 +128,8 @@ const N = {
      m({ ...SARI, expr:s<10.8?'bingung':'pasrah', L:'down', R:'serve', R2:'down', rk:P(s,10.85),
         facing:-0.35, look:-0.5, nd:q(7*E(s,10.85,11.25)) },SARI_SAMPING)],
     { ...BUKA, ...daun(s,1.8,-4.8,0.55) },
-    { ap:0.0012, keys:[[8.87,[-1.35,1.55,-3.55],[0.85,1.2,-8.0],50,2],[10.8,[-1.05,1.6,-4.0],[0.85,1.2,-8.0],50,1,'halus'],
-      [11.0,[-0.85,1.62,-4.3],[0.85,1.2,-8.0],48,-1,'snap'],[11.6,[-0.8,1.64,-4.45],[0.85,1.2,-8.0],48,-0.5,'lin']] }),
+    { ap:0.0012, keys:[[8.87,[-1.6,1.58,-3.0],[0.95,1.2,-8.0],52,2],[10.8,[-1.35,1.62,-3.55],[0.95,1.2,-8.0],52,1,'halus'],
+      [11.0,[-1.18,1.64,-3.85],[0.95,1.2,-8.0],50,-1,'snap'],[11.6,[-1.12,1.66,-4.0],[0.95,1.2,-8.0],50,-0.5,'lin']] }),
   // 3B Tukang ojek masuk berjalan, motornya meluncur masuk dan berhenti di belakang;
   // tangan terangkat sebelum "ojek" (12,58), Dimas makin panik, Bu Sari pasrah.
   '3B': (f,l,s) => { const mx = kv(s,[[11.6,-3.6],[12.45,-0.92,'out']]); return adegan(s,null,null,[0.35,1.15,-7.8],
@@ -160,8 +160,8 @@ const N = {
      m({ ...DIMAS, expr:s<16.45?'kepo':'panikDimas', L:'down', R:'down', facing:0.55, look:0.7,
         sweat:s>16.5?1:undefined, cr:q(anc(s,16.45)+reda(s,16.9)) },[q(1.25-0.18*E(s,15.0,16.4),3),0,-6.9])],
     { ...SEPIW, bukuBesar:{ p:[1.52,0.7,-8.78], r:[0,-0.3,q(0.04*ring(s,16.42,2,4),3)], s:q(bs,3) }, ...daun(s,-0.9,-6.0,0.45) },
-    { ap:0.0015, shake:kick(s,16.45,0.005), keys:[[14.73,[0.42,1.5,-4.55],[2.05,1.2,-8.6],50,-1.5],[16.35,[0.6,1.56,-4.9],[2.05,1.2,-8.6],50,-1,'halus'],
-      [16.58,[0.74,1.6,-5.2],[2.1,1.2,-8.6],48,1,'snap'],[17.2,[0.8,1.62,-5.35],[2.1,1.2,-8.6],48,0.5,'lin']] }); },
+    { ap:0.0015, shake:kick(s,16.45,0.005), keys:[[14.73,[0.05,1.52,-4.15],[2.1,1.3,-8.8],52,-1.5],[16.35,[0.28,1.58,-4.55],[2.1,1.3,-8.8],52,-1,'halus'],
+      [16.58,[0.45,1.62,-4.85],[2.15,1.3,-8.8],50,1,'snap'],[17.2,[0.52,1.64,-5.0],[2.15,1.3,-8.8],50,0.5,'lin']] }); },
   // 4B Rak kosong: Bu Sari meraih rak, tangan turun lemas sebelum "kosong" (18,43);
   // kamera miring mengikuti rak, Dimas menunduk.
   '4B': (f,l,s) => adegan(s,null,null,[2.45,1.45,-8.8],
@@ -170,8 +170,8 @@ const N = {
      m({ ...DIMAS, expr:'bingung', L:'down', R:'down', facing:0.5, look:0.65,
         nd:q(9*E(s,18.38,18.85)), cr:q(reda(s,18.5)) },[0.65,0,-7.35])],
     { ...KOSONG, ...daun(s,-1.35,-5.4,0.5) },
-    { ap:0.0011, light:mixL(SIANG,SEPI,E(s,17.2,19.2)), keys:[[17.2,[-0.05,1.62,-3.9],[2.1,1.4,-8.8],50,1.5],
-      [18.35,[0.18,1.74,-4.4],[2.15,1.4,-8.8],50,0.5,'halus'],[19.33,[0.3,1.8,-4.65],[2.15,1.4,-8.8],50,-0.5,'lin']] }),
+    { ap:0.0011, light:mixL(SIANG,SEPI,E(s,17.2,19.2)), keys:[[17.2,[-0.35,1.66,-3.55],[2.55,1.5,-9.0],52,1.5],
+      [18.35,[-0.05,1.78,-4.05],[2.0,1.45,-9.0],52,0.5,'halus'],[19.33,[0.1,1.84,-4.3],[1.8,1.42,-9.0],52,-0.5,'lin']] }),
   // 5A Pagi sepi: Dimas datang berjalan pelan, berhenti; cahaya meredup sebelum "gelap" (21,54).
   '5A': (f,l,s) => adegan(s,null,null,[1.2,1.1,-8.4],
     [jalan({ ...DIMAS, expr:'bingung', L:'down', R:'down', nd:q(4+7*E(s,21.45,21.95)),
@@ -185,8 +185,8 @@ const N = {
     [m({ ...DIMAS, expr:'oh', L:'down', R:'down', R2:'reach', rk:P(s,22.75), wa:q(9*sin(s*16)*E(s,22.9,23.05)*(1-E(s,23.35,23.6))),
         facing:0.55, look:0.7, cr:q(anc(s,23.1)), headTilt:q(6*sin((s-23.2)*8)*E(s,23.2,23.4)*(1-E(s,23.6,23.73))) },[1.05,0,-6.7])],
     { ...KOSONG, ...daun(s,-1.1,-5.8,0.45) },
-    { ap:0.0015, light:PAGI, shake:kick(s,23.0,0.003), keys:[[22.37,[0.15,1.24,-4.2],[1.95,1.0,-8.2],50,2],
-      [23.1,[0.38,1.32,-4.7],[2.0,1.0,-8.2],48,-1,'snap'],[23.73,[0.46,1.36,-4.85],[2.0,1.0,-8.2],48,-0.5,'lin']] }),
+    { ap:0.0015, light:PAGI, shake:kick(s,23.0,0.003), keys:[[22.37,[-0.3,1.3,-3.8],[2.05,1.05,-8.4],52,2],
+      [23.1,[-0.05,1.38,-4.3],[2.05,1.05,-8.4],50,-1,'snap'],[23.73,[0.02,1.42,-4.45],[2.05,1.05,-8.4],50,-0.5,'lin']] }),
   // 5C Tidak ada gorengan: kamera tinggi menunduk ke nampan kosong, Dimas tertunduk
   // makin dalam sebelum "gorengan" (24,44), perut berbunyi (tangan ke perut).
   '5C': (f,l,s) => adegan(s,null,null,[2.0,0.95,-8.0],
@@ -194,8 +194,8 @@ const N = {
         facing:0.4, look:0.55, cr:q(anc(s,24.38)+reda(s,24.9)), headTilt:goyangKepala(s,24.45) },[1.2,0,-6.7]),
      ...TX('KRUKUK', [1.62,1.98,-6.6], 0.18, '#ffffff', s-24.7, 0.45)],
     { ...KOSONG, ...daun(s,-0.75,-5.9,0.5) },
-    { ap:0.0012, light:PAGI, keys:[[23.73,[0.75,2.05,-4.15],[1.7,0.9,-7.8],50,-2],
-      [24.4,[0.98,2.2,-4.65],[1.75,0.9,-7.8],48,1,'halus'],[25.23,[1.06,2.26,-4.8],[1.75,0.9,-7.8],48,0.5,'lin']] }),
+    { ap:0.0012, light:PAGI, keys:[[23.73,[0.25,2.1,-3.85],[1.95,0.95,-8.2],52,-2],
+      [24.4,[0.5,2.24,-4.35],[1.95,0.95,-8.2],50,1,'halus'],[25.23,[0.58,2.3,-4.5],[1.95,0.95,-8.2],50,0.5,'lin']] }),
   // 6A Mendekati tulisan: Dimas melangkah masuk frame penuh, menunjuk papan
   // sebelum "tulisan" (26,12); kamera dorong masuk mengikuti jarinya.
   '6A': (f,l,s) => adegan(s,null,null,[1.65,1.35,-7.7],
@@ -230,33 +230,45 @@ const N = {
     { ...tutup(s), ...daun(s,-1.5,-3.9,0.5) },
     { ap:0.0013, hand:1.2, keys:[[31.27,[0.3,1.3+bob,-6.55+4.55],[0.25,1.1,-7.75],50,1.2],
       [32.6,[0.42,1.36+bob,z+4.55],[0.25,1.1,z-1.2],50,-1.2,'lin']] }); },
-  // 8B Ambil celengan DI KAMAR DIMAS (revisi U4): potongan jelas dari gang
-  // ke interior rumah — kasur, jendela, poster, lemari, meja belajar.
-  // Celengan ayam di atas meja diraih sebelum "celengan" (32,98), lalu
-  // diangkat dua tangan dengan kontak tangan-celengan yang terbaca.
-  '8B': (f,l,s) => { const ambil = s>=33.05; return adegan(s,null,null,[12.05,1.02,-8.65],
-    [m({ ...DIMAS, expr:'fokus', L:'down', L2:'carry', lk:P(s,33.0), R:'reach', R2:'hold', rk:P(s,33.0),
-        ...(ambil?{hr:'celengan'}:{}), nd:q(12-9*E(s,33.05,33.45)), facing:0.55, look:0.7,
-        cr:q(anc(s,32.92)+reda(s,33.3)), headTilt:goyangKepala(s,33.08) },[11.88,0,-8.35]),
-     ...(ambil?[]:[X('fxSpark',{k:0.6},[12.62,1.18,-9.0],0.22)])],
+  // 8B Ambil celengan DI KAMAR DIMAS (revisi U4+U8): celengan diraih sebelum
+  // "celengan" (32,98), diguncang lalu DIBUKA di kamar (33,18, PYAR!), uang
+  // kertas/koin keluar ke meja, Dimas memegang UANGNYA (33,38) dan celengan
+  // pecah tertinggal di meja. Yang dibawa ke warung uang, bukan celengan utuh.
+  '8B': (f,l,s) => { const ambil = s>=33.02, buka = s>=33.14, pegangUang = s>=33.32;
+    // Uang meja muncul kecil lalu membesar DI ATAS permukaan meja kanan
+    // (permukaan y=0,815, tapak meja x 12,0..13,25, z -9,36..-8,74);
+    // skala dibatasi agar bidang uang tidak menyeberang ke badan Dimas.
+    const tuang = q(0.35+0.6*clamp((s-33.14)/0.18,0,1),3);
+    return adegan(s,null,null,[12.12,1.02,-8.7],
+    [m({ ...DIMAS, expr:pegangUang?'relief':'fokus', L:'down', L2:'carry', lk:P(s,33.0),
+        R:'reach', R2:'hold', rk:q(0.12+0.88*E(s,33.26,33.4)),
+        ...(pegangUang?{hr:'uangBanyak'}:ambil&&!buka?{hr:'celengan'}:{}),
+        wa:q(8*sin(s*22)*E(s,33.05,33.14)*(1-E(s,33.2,33.3))),
+        nd:q(12-9*E(s,33.05,33.45)), facing:0.55, look:0.7,
+        cr:q(anc(s,32.92)+reda(s,33.3)), headTilt:goyangKepala(s,33.08) },[11.78,0,-8.28]),
+     ...(ambil?[]:[X('fxSpark',{k:0.6},[12.55,1.12,-9.05],0.22)]),
+     ...TX('PYAR!', [12.62,1.66,-8.95], 0.3, '#ffd23a', s-33.16, 0.36)],
     { kamarDimas:{ p:[12,0,-8], r:[0,0,0] },
-      ...(ambil?{}:{ celenganBesar:{ p:[12.62,0.815,-9.02], r:[0,-0.5,0], s:0.5 } }) },
-    { ap:0.0015, light:PAGI, keys:[[32.6,[11.55,1.58,-4.15],[12.0,1.02,-8.65],56,-2],
-      [33.0,[11.68,1.62,-4.55],[12.05,1.02,-8.65],54,1,'snap'],
-      [33.57,[11.78,1.64,-4.75],[12.08,1.04,-8.65],54,0.5,'lin']] }); },
-  // 8C Bayar semuanya: celengan diserahkan, berpindah tangan sebelum "semuanya" (34,38);
-  // Pak RT + ojek menyaksikan di dalam frame, Bu Sari terkejut lalu memeluk celengan.
+      ...(buka?{ celenganPecah:{ p:[12.52,0.82,-9.12], r:[0,-0.12,0], s:0.92 } }
+        :ambil?{}
+        :{ celenganBesar:{ p:[12.52,0.815,-9.05], r:[0,-0.12,0], s:0.92 } }), // kartu sama dengan celengan di tangan, cukup besar terbaca
+      ...(buka?{ tumpukanUang:{ p:[12.92,0.82,-8.98], r:[0,0.15,0], s:tuang } }:{}) },
+    { ap:0.0015, light:PAGI, shake:kick(s,33.16,0.004), keys:[[32.6,[11.55,1.78,-4.0],[12.12,0.98,-8.75],56,-2],
+      [33.0,[11.66,1.84,-4.4],[12.16,0.98,-8.75],54,1,'snap'],
+      [33.57,[11.76,1.86,-4.6],[12.18,1.0,-8.75],54,0.5,'lin']] }); },
+  // 8C Bayar semuanya: UANG hasil celengan diserahkan, berpindah tangan sebelum
+  // "semuanya" (34,38); Pak RT + ojek menyaksikan, Bu Sari menerima uangnya.
   '8C': (f,l,s) => { const pindah = s>=34.32; return adegan(s,null,null,[1.35,1.15,-8.0],
     [m({ ...DIMAS, expr:pindah?'relief':'pasrah', L:'down', R:'fwd', R2:'open', rk:P(s,34.38),
-        ...(pindah?{}:{hr:'celengan'}), facing:0.6, look:0.75, cr:q(anc(s,34.3)+reda(s,34.75)),
+        ...(pindah?{}:{hr:'uangBanyak'}), facing:0.6, look:0.75, cr:q(anc(s,34.3)+reda(s,34.75)),
         headTilt:goyangKepala(s,34.4) },[0.55,0,-7.35]),
-     m({ ...SARI, expr:pindah?'ramah':'kagum', L:'open', L2:'carry', lk:P(s,34.38), R:'reach', R2:'carry', rk:P(s,34.4),
-        ...(pindah?{hl:'celengan'}:{}), facing:-0.5, look:-0.65, cr:q(anc(s,34.32)), headTilt:goyangKepala(s,34.42) },SARI_SAMPING),
+     m({ ...SARI, expr:pindah?'ramah':'kagum', L:'open', R:'reach', R2:'carry', rk:P(s,34.4),
+        ...(pindah?{hr:'uangBanyak'}:{}), facing:-0.5, look:-0.65, cr:q(anc(s,34.32)), headTilt:goyangKepala(s,34.42) },SARI_SAMPING),
      m({ ...RT, expr:'kepo', L:'hip', R:'down', R2:'up', rk:P(s,34.55), headTilt:goyangKepala(s,34.5) },[-0.05,0,-7.3]),
      m({ ...OJEK, expr:'kepo', L:'down', R:'down', R2:'up', rk:P(s,34.68), headTilt:goyangKepala(s,34.62) },[-0.78,0,-8.4])],
     { ...KOSONG, ...MOTOR, ...daun(s,1.85,-4.9,0.55) },
-    { ap:0.0012, keys:[[33.57,[-1.15,1.52,-3.0],[1.0,1.15,-8.0],50,1.5],[34.32,[-0.9,1.6,-3.55],[1.05,1.15,-8.0],48,0,'halus'],
-      [35.2,[-0.8,1.64,-3.75],[1.05,1.15,-8.0],48,-0.5,'lin']] }); },
+    { ap:0.0012, keys:[[33.57,[-1.45,1.56,-2.55],[1.05,1.15,-8.0],52,1.5],[34.32,[-1.2,1.64,-3.15],[1.08,1.15,-8.0],50,0,'halus'],
+      [35.2,[-1.1,1.68,-3.35],[1.08,1.15,-8.0],50,-0.5,'lin']] }); },
   // 9A Buka lagi: warga kembali berurutan, tangan terangkat, cahaya menghangat
   // sebelum "buka lagi" (36,47); kamera lebar terdesak mundur oleh keramaian.
   '9A': (f,l,s) => adegan(s,null,null,[0.55,1.05,-8.3],
@@ -274,10 +286,10 @@ const N = {
     [m({ ...SARI, expr:'ramah', L:'down', R:'serve', facing:-0.4, look:-0.55,
         nd:q(7*sin((s-37.85)*6)*E(s,37.85,38.0)*(1-E(s,38.35,38.75))), headTilt:goyangKepala(s,37.9) },SARI_SAMPING),
      m({ ...DIMAS, expr:'relief', L:'down', R:'down', facing:q(0.2+0.4*P(s,37.82)), look:q(0.3+0.45*P(s,37.8)),
-        cr:q(reda(s,38.0)) },[1.05,0,-6.9])],
+        cr:q(reda(s,38.0)) },[0.82,0,-7.05])],
     { ...BUKA, ...daun(s,-0.7,-6.1,0.45) },
-    { ap:0.0015, foc:[2.45,1.35,-9.6], keys:[[37.37,[0.8,1.46,-4.6],[2.3,1.3,-8.9],50,1.5],[37.9,[1.0,1.54,-5.1],[2.35,1.3,-8.9],48,0,'halus'],
-      [38.77,[1.08,1.58,-5.25],[2.35,1.3,-8.9],48,-0.5,'lin']] }),
+    { ap:0.0015, foc:[2.45,1.35,-9.6], keys:[[37.37,[0.35,1.5,-4.15],[2.25,1.3,-8.9],52,1.5],[37.9,[0.58,1.58,-4.65],[2.3,1.3,-8.9],50,0,'halus'],
+      [38.77,[0.66,1.62,-4.8],[2.3,1.3,-8.9],50,-0.5,'lin']] }),
   // 10A "Kopi, Mas Dimas?" (38,81): Bu Sari mengangkat gelas kopi, balon muncul,
   // Dimas terkejut senang sebelum namanya disebut (39,34).
   '10A': (f,l,s) => adegan(s,null,null,[1.55,1.25,-8.0],
@@ -336,8 +348,8 @@ const N = {
      ...wargaDi(s,44.55,[[0,1.8,-7.1],[1,-1.25,-9.5],[3,1.7,-8.5],[4,-0.45,-10.4]]),
      ...daunJatuh(s,45.3,1.9,2.7,-5.4)],
     { ...BUKA, ...MOTOR_KERUMUNAN, ...daun(s,1.9,-4.0,0.65), ...daun2(s,-1.8,-4.6,0.5) },
-    { ap:0.0008, hand:0.35, keys:[[44.1,[-0.85,1.8,-2.25],null,50,-1],[45.02,[-0.58,1.98,-2.95],null,50,0,'halus'],
-      [45.77,[-0.45,2.06,-3.15],null,50,0.5,'lin']] }); },
+    { ap:0.0008, hand:0.35, keys:[[44.1,[-1.05,1.84,-1.85],null,52,-1],[45.02,[-0.8,2.02,-2.55],null,52,0,'halus'],
+      [45.77,[-0.68,2.1,-2.75],null,52,0.5,'lin']] }); },
   // 11C Penutup hangat: Dimas mengangkat kopi (toast) sebelum "membukanya" (46,44),
   // warga melambai, cahaya menghangat ke sore, kamera mundur pelan. Rima visual kail.
   '11C': (f,l,s) => adegan(s,null,null,[1.35,1.2,-8.0],
@@ -348,8 +360,8 @@ const N = {
      m({ ...RT, expr:'nyengir', L:'hip', R:'up', wa:q(12*sin(s*7.5+1)*E(s,46.5,46.75)) },[-0.58,0,-7.5]),
      ...wargaDi(s,45.6,[[0,1.85,-7.2,'nyengir','up'],[3,-1.05,-8.9,'ramah','up']])],
     { ...BUKA, ...daun(s,1.9,-4.8,0.55), ...daun2(s,-1.7,-5.2,0.45) },
-    { ap:0.0012, light:mixL(SIANG,SORE,E(s,45.77,47.73)*0.45), keys:[[45.77,[-0.2,1.52,-3.85],null,50,1],
-      [46.44,[-0.02,1.6,-4.25],null,49,0,'halus'],[47.73,[0.08,1.66,-4.5],null,49,-0.5,'lin']] }),
+    { ap:0.0012, light:mixL(SIANG,SORE,E(s,45.77,47.73)*0.45), keys:[[45.77,[-0.55,1.56,-3.4],null,52,1],
+      [46.44,[-0.35,1.64,-3.85],null,51,0,'halus'],[47.73,[-0.25,1.7,-4.1],null,51,-0.5,'lin']] }),
 };
 
 const LAIN = {

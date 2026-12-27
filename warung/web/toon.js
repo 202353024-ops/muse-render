@@ -3413,18 +3413,32 @@ HOOK.bukuUtang = (p, x, y, s) => withT(p, x, y, -8 * s, 1, 1, () => {
   p.stroke([[x - 78, y - 112], [x - 78, y + 96]], 16, "#5a1e14");
 });
 
-/** Celengan ayam sederhana di tangan. */
+/** Celengan ayam di tangan — SATU definisi dengan celenganBesar/
+ *  celenganPecah di web/dunia.js: tanah liat #f2a03a bergradasi gelap,
+ *  merah #e2473f, kaki #c9742a, bintik bulu krem, ekor 3 bulu, sayap,
+ *  jengger 3, pial, mata, celah koin. Badan di atas titik tangan agar
+ *  tangan yang digambar sesudahnya terbaca menggenggam bagian bawahnya. */
 HOOK.celengan = (p, x, y, s) => withT(p, x, y, 4 * s, 1, 1, () => {
+  y -= 52;
+  for (const a of [-26, 0, 26]) // ekor 3 bulu di belakang
+    p.poly([[x - s * 78, y - 30 + a * 0.4], [x - s * 128, y - 72 + a], [x - s * 66, y - 6 + a * 0.4]], "#c9742a", 8);
   const badan = ellPts(x, y - 18, 92, 72, 0, 360);
   p.gradFill(badan, "#f2a03a", mul("#f2a03a", [0.66, 0.6, 0.72]), DEF_LIGHT);
   p.clip(badan, () => { for (const [a, b] of [[-48, -38], [8, -58], [48, -20], [-18, 8], [36, 22]]) p.arc(x + a, y + b, 20, 13, 15, 165, 6, "rgba(255,246,220,.8)"); });
   p.poly(badan, null, 11);
+  const sayap = ellPts(x - s * 6, y - 14, 52, 34, -14 * s, 360); // sayap + garis bulu
+  p.poly(sayap, "#c9742a", 8);
+  for (const a of [-26, 0, 26]) p.arc(x - s * 6 + a, y - 16, 17, 11, 15, 165, 6, "rgba(255,240,208,.9)");
   p.ell(x + s * 82, y - 58, 34, 30, "#f2a03a", 10);
   p.poly([[x + s * 108, y - 62], [x + s * 142, y - 48], [x + s * 108, y - 34]], "#e2473f", 8);
   for (const a of [-18, 0, 18]) p.ell(x + s * 82 + a * 0.5, y - 92 - Math.abs(a) * 0.2, 13, 18, "#e2473f", 7);
+  p.ell(x + s * 100, y - 22, 11, 17, "#e2473f", 7); // pial
   p.dot(x + s * 88, y - 62, 6);
-  p.stroke([[x - 34, y - 86], [x + 30, y - 86]], 10);
-  for (const a of [-42, 42]) p.stroke([[x + a, y + 48], [x + a, y + 78]], 13, "#c9742a");
+  p.stroke([[x - 34, y - 86], [x + 30, y - 86]], 10); // celah koin
+  for (const a of [-42, 42]) {
+    p.stroke([[x + a, y + 48], [x + a, y + 78]], 13, "#c9742a");
+    for (const b of [-14, 0, 14]) p.stroke([[x + a, y + 78], [x + a + b, y + 88]], 8, "#c9742a"); // jari kaki
+  }
 });
 
 /** Selembar uang di tangan. */
@@ -3433,6 +3447,23 @@ HOOK.uang = (p, x, y, s) => withT(p, x, y, -14 * s, 1, 1, () => {
   p.poly(rrect(x - 56, y - 28, x + 56, y + 28, 5), null, 5);
   p.ell(x, y, 24, 24, "#d9f5cf", 6);
   txt(p, "Rp", x, y + 2, 34, "#2f7a48", 0, 0);
+});
+
+/** Setumpuk uang kertas + koin di tangan (hasil membuka celengan).
+ *  Kipas uang di atas titik tangan; tangan digambar sesudahnya di tepi
+ *  bawah kipas, jadi terbaca menggenggam, bukan uang menembus badan. */
+HOOK.uangBanyak = (p, x, y, s) => withT(p, x, y, -6 * s, 1, 1, () => {
+  for (const [dx, dy, rot, c] of [[-32, -34, -16, "#5fb877"], [0, -48, 0, "#7fcf86"], [32, -34, 16, "#a8e0a0"]])
+    withT(p, x + dx, y + dy, rot * s, 1, 1, () => {
+      p.poly(rrect(x + dx - 58, y + dy - 36, x + dx + 58, y + dy + 36, 8), c, 9);
+      p.poly(rrect(x + dx - 44, y + dy - 23, x + dx + 44, y + dy + 23, 5), null, 5);
+      p.ell(x + dx, y + dy, 19, 19, "#d9f5cf", 6);
+      txt(p, "Rp", x + dx, y + dy + 2, 27, "#2f7a48", 0, 0);
+    });
+  for (const [dx, dy] of [[-46, 2], [-24, 12], [26, 12], [48, 0]]) {
+    p.ell(x + dx, y + dy, 15, 15, "#f2c94c", 7);
+    txt(p, "Rp", x + dx, y + dy + 1, 15, "#8a6a1c", 0, 0);
+  }
 });
 
 /** Ekspresi panik khas Dimas. */
