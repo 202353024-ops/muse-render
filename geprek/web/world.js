@@ -1,0 +1,218 @@
+// world.js — gang kota + tiga warung ayam geprek berlabel + stasiun geprek HD
+// untuk "Di Gang Ini Ayam Geprek Digeprek Pakai Pantat".
+// Semua benda lengkung/makanan dibuat halus (smooth-tools), bukan tumpukan kotak:
+// ayam geprek, sambal, nasi, cobek, gelas es teh, toples. Papan nama dan menu
+// terbaca: WARUNG BU SARI / WARUNG MBAK YU / WARUNG PAK DE, AYAM GEPREK, SAMBAL,
+// ES TEH. world.geprek = [k1, k2, k3] 0..1 menekan ayam di stasiun 1/2/3
+// (ayam memipih dan melebar, sambal menyebar) mengikuti aksi duduk tokoh.
+import * as THREE from './lib/three.module.js';
+import { alat, muatTekstur } from './world-tools.js';
+import { jalan, kota, kendaraan, perabotJalan, latarDepan } from './world-sets.js';
+import { halus, telur, ruas, bubut, tabung } from './smooth-tools.js';
+export { muatTekstur };
+
+export function bangun(scene) {
+  const A = alat(scene);
+  jalan(A); kota(A); kendaraan(A); perabotJalan(A); latarDepan(A);
+  warung(A, 'warungSari', 'WARUNG BU SARI', '#2f7a4a', '#f2dfba');
+  warung(A, 'warungYu', 'WARUNG MBAK YU', '#c9342c', '#f6e3d3');
+  warung(A, 'warungDe', 'WARUNG PAK DE', '#2f6fc4', '#e6ecd8');
+  for (let i = 1; i <= 3; i++) { stasiun(A, i); ayamGeprek(A, i); }
+  papanMenu(A); bangkuPanjang(A); piringAyam(A); esTeh(A); ulekan(A); taliAntre(A);
+  return A.selesai();
+}
+
+function label(A, teks, warna = '#2f7a4a') {
+  return new THREE.MeshStandardMaterial({ roughness: 0.55, map: A.cv(384, 192, (g) => {
+    g.fillStyle = '#fff6e6'; g.fillRect(0, 0, 384, 192);
+    g.fillStyle = warna; g.fillRect(0, 0, 384, 58); g.fillRect(0, 160, 384, 32);
+    g.fillStyle = '#33241c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '72px Lilita'; g.fillText(teks, 192, 108);
+  }) });
+}
+
+function toples(A, g, x, y, z, teks, isi, warna) {
+  const { S, add, cy, pl, krom } = A;
+  add(cy(0.105, 0.115, 0.27), S('', isi, 0.42, { env: 0.8 }), x, y + 0.135, z, g);
+  add(cy(0.115, 0.115, 0.045), S('', warna, 0.38, { env: 0.9 }), x, y + 0.292, z, g);
+  add(cy(0.118, 0.118, 0.018), krom, x, y + 0.018, z, g);
+  const l = add(pl(0.16, 0.08), label(A, teks, warna), x, y + 0.14, z + 0.117, g); l.castShadow = false;
+}
+
+/** Ayam goreng kecil untuk etalase/piring: satu kulit halus, bukan bola tumpuk. */
+function ayamKecil(A, g, x, y, z, s = 1, ry = 0) {
+  const h = new THREE.Group(); h.position.set(x, y, z); h.rotation.y = ry; h.scale.setScalar(s); g.add(h);
+  halus(A, h, [
+    telur([0, 0.075, 0], [0.14, 0.075, 0.105], 0, 0.035),
+    ruas([0.1, 0.07, 0.05], [0.19, 0.13, 0.09], 0.045, 0.02, 0, 0.03),
+    telur([-0.02, 0.1, -0.085], [0.1, 0.045, 0.04], 0, 0.025),
+    telur([0.02, 0.115, 0.02], [0.09, 0.04, 0.07], 1, 0.02),
+  ], { warna: ['#c97a2e', '#d93a32'], kasar: 0.42, kilap: 0.55 });
+  return h;
+}
+
+/** Warung gang berlabel: banner nama, etalase kaca isi ayam, rak toples berlabel,
+ *  papan menu AYAM GEPREK/SAMBAL/ES TEH, lampu gantung (menyala lewat world.malam). */
+function warung(A, nama, teks, warna, dindingC) {
+  const { THREE, S, add, bx, cy, sp, pl, papan, pr, tiap, krom, hitam } = A;
+  const g = pr(nama);
+  const dinding = S('plester', dindingC, 0.9, { ns: 0.9 }), kayu = S('kayu', '#b87a4e', 0.72), kayuTua = S('kayu', '#8a5a3c', 0.8);
+  const aksen = S('', warna, 0.55, { env: 0.7 }), seng = S('seng', '#7fa6a0', 0.5, { m: 0.25, ns: 1.2 });
+  add(bx(3.4, 2.75, 0.14, 2.2, 0.02), dinding, 0, 1.375, -0.82, g);
+  for (const s of [-1, 1]) add(bx(0.14, 2.55, 1.75, 2.2, 0.02), dinding, s * 1.68, 1.275, 0, g);
+  add(bx(3.55, 0.1, 2.15, 1.1, 0.02), S('paving', '#e8d8c2', 0.55), 0, 0.05, 0.12, g);
+  for (const s of [-1, 1]) add(cy(0.055, 0.065, 2.55), kayuTua, s * 1.62, 1.275, 1.02, g);
+  add(bx(3.95, 0.09, 2.55, 1.5, 0.025), S('genteng', '#ffffff', 0.82, { ns: 1.25 }), 0, 2.78, 0.08, g, [0.18, 0, 0]);
+  add(bx(3.85, 0.07, 1.35, 1.2, 0.02), seng, 0, 2.42, 1.18, g, [0.28, 0, 0]);
+  for (let i = 0; i < 9; i++) add(bx(0.035, 0.035, 1.28, 1, 0.008), S('', '#5f8580', 0.45, { m: 0.3 }), -1.72 + i * 0.43, 2.455, 1.18, g, [0.28, 0, 0]);
+  add(bx(3.25, 0.58, 0.09, 1.4, 0.025), aksen, 0, 2.18, 1.06, g);
+  const papanNama = add(pl(3.12, 0.5), papan(teks, 1400, 230, warna, '#fff3d6', 150, { tepi: '#fff3d6' }), 0, 2.18, 1.115, g);
+  papanNama.castShadow = false;
+  // counter + etalase kaca isi ayam goreng dan sambal
+  add(bx(2.25, 0.78, 0.62, 1.2, 0.025), kayu, 0.42, 0.49, 0.58, g);
+  add(bx(2.35, 0.07, 0.72, 1.2, 0.02), S('kayu', '#e0aa72', 0.55), 0.42, 0.915, 0.58, g);
+  for (let i = 0; i < 4; i++) ayamKecil(A, g, -0.28 + i * 0.46, 0.95, 0.52, 0.92, i * 0.7);
+  for (let i = 0; i < 3; i++) {
+    add(bubut([[0, 0], [0.11, 0], [0.14, 0.04], [0.15, 0.1]]), S('', '#fff6e6', 0.32, { env: 0.9 }), -0.05 + i * 0.48, 0.95, 0.82, g);
+    add(cy(0.125, 0.135, 0.035), S('', '#d93a32', 0.3, { env: 1.1 }), -0.05 + i * 0.48, 1.045, 0.82, g);
+  }
+  const kaca = add(bx(2.08, 0.52, 0.035, 1, 0.008), S('', '#bfe0ea', 0.08, { tr: 0.24, env: 1.8 }), 0.42, 1.2, 0.94, g);
+  kaca.castShadow = false; kaca.userData.ndSkip = true;
+  for (const s of [-1, 1]) add(bx(0.05, 0.56, 0.05, 1, 0.01), krom, 0.42 + s * 1.06, 1.2, 0.94, g);
+  add(bx(2.16, 0.05, 0.05, 1, 0.01), krom, 0.42, 1.48, 0.94, g);
+  const menu = add(pl(1.5, 0.34), papan('AYAM GEPREK • SAMBAL • ES TEH', 1500, 340, '#33241c', '#ffd23a', 118, { tepi: '#ffd23a' }), 0.42, 1.68, 0.96, g);
+  menu.castShadow = false;
+  // rak belakang: toples berlabel + sachet + kaleng
+  for (const y of [1.18, 1.58, 1.94]) add(bx(2.85, 0.055, 0.34, 1.2, 0.012), kayu, 0, y, -0.58, g);
+  const barang = [['SAMBAL', '#d93a32', '#c9342c'], ['ES TEH', '#7a4a22', '#2f6fc4'], ['KOPI', '#4a2c1c', '#2f7a4a'], ['GULA', '#fff6e6', '#d94f70'], ['TEH', '#7a4a22', '#e0912f'], ['MIE', '#f0c23a', '#8a4a8a']];
+  barang.forEach(([t, isi, w], i) => toples(A, g, -1.18 + (i % 3) * 0.52, 1.21 + Math.floor(i / 3) * 0.4, -0.55, t, isi, w));
+  for (let i = 0; i < 7; i++) {
+    const x = 0.48 + i * 0.17, w = ['#d93a32', '#f0c23a', '#2f9e57', '#2f6fc4'][i % 4];
+    add(bx(0.13, 0.24, 0.035, 1, 0.012), S('', w, 0.48, { env: 0.65 }), x, 1.76, -0.48, g, [0, 0, (i % 2 ? -1 : 1) * 0.04]);
+    add(bx(0.105, 0.07, 0.04, 1, 0.008), S('', '#fff6e6', 0.55), x, 1.79, -0.455, g);
+  }
+  for (let i = 0; i < 5; i++) add(cy(0.075, 0.085, 0.19), S('', ['#e8edf2', '#f0c23a', '#d94f70', '#2f9e57', '#2f6fc4'][i], 0.35, { env: 0.9 }), -1.15 + i * 0.28, 2.065, -0.55, g);
+  // meja samping + bangku plastik + galon + krat botol + ember + sapu
+  add(bx(1.05, 0.06, 0.55, 1.2, 0.015), kayu, -1.18, 0.78, 0.62, g);
+  for (const a of [-1, 1]) for (const b of [-1, 1]) add(bx(0.055, 0.75, 0.055, 1, 0.01), kayuTua, -1.18 + a * 0.45, 0.375, 0.62 + b * 0.21, g);
+  for (const x of [-1.48, -0.88]) { add(cy(0.19, 0.16, 0.07), S('', '#2f6fc4', 0.5), x, 0.47, 1.18, g); add(cy(0.035, 0.045, 0.44), hitam, x, 0.22, 1.18, g); }
+  add(bubut([[0, 0], [0.16, 0], [0.18, 0.08], [0.18, 0.34], [0.12, 0.46], [0.055, 0.5], [0.055, 0.56]]), S('', '#8fc8e8', 0.12, { tr: 0.55, env: 1.4 }), 1.38, 0.1, 0.34, g);
+  add(bx(0.58, 0.34, 0.42, 1.2, 0.025), S('', '#2f6fc4', 0.55), 1.34, 0.27, 1.05, g);
+  for (let i = 0; i < 6; i++) add(cy(0.045, 0.05, 0.24), S('', i % 2 ? '#7a4a22' : '#3f7fcf', 0.22, { env: 1.1 }), 1.16 + (i % 3) * 0.18, 0.53, 0.96 + Math.floor(i / 3) * 0.18, g);
+  add(bubut([[0, 0], [0.17, 0], [0.2, 0.05], [0.23, 0.34], [0.24, 0.38]]), S('', warna, 0.45), -1.52, 0.1, 1.22, g);
+  add(cy(0.018, 0.024, 1.25), kayuTua, 1.58, 0.72, 0.86, g, [0, 0, -0.22]);
+  add(bx(0.2, 0.34, 0.08, 1, 0.025), S('', '#d8b878', 0.9), 1.72, 0.24, 0.86, g, [0, 0, -0.22]);
+  const lampuM = new THREE.MeshStandardMaterial({ color: '#fff2d8', emissive: '#ffb060', emissiveIntensity: 0.25, roughness: 0.25 });
+  for (const x of [-1.05, 0, 1.05]) {
+    add(cy(0.012, 0.012, 0.28), hitam, x, 2.28, 0.92, g);
+    const bola = add(sp(0.085), lampuM, x, 2.1, 0.92, g); bola.castShadow = false;
+    add(cy(0.035, 0.11, 0.09), aksen, x, 2.2, 0.92, g);
+  }
+  tiap((s) => { lampuM.emissiveIntensity = 0.25 + (s.malam || 0) * 3.2; });
+}
+
+/** Stasiun geprek: meja kayu rangka terbuka (kaki tokoh terlihat di bawahnya,
+ *  tidak menembus panel), cobek batu besar di atasnya, daun pisang + sambal.
+ *  Permukaan duduk = bibir cobek y lokal 0,35 di tepi depan; ayam di prop terpisah. */
+function stasiun(A, i) {
+  const { S, add, bx, cy, pl, papan, pr } = A, g = pr('stasiun' + i);
+  const kayu = S('kayu', '#a87048', 0.62), kayuTua = S('kayu', '#7a4e2e', 0.78);
+  add(bx(0.8, 0.06, 0.6, 1.2, 0.02), S('kayu', '#c98a5a', 0.55), 0, 0.27, 0, g); // daun meja, atas y 0,30
+  for (const a of [-1, 1]) for (const b of [-1, 1]) add(bx(0.07, 0.27, 0.07, 1, 0.012), kayuTua, a * 0.33, 0.135, b * 0.23, g);
+  add(bx(0.66, 0.05, 0.05, 1, 0.01), kayu, 0, 0.09, 0.23, g);
+  add(bx(0.66, 0.05, 0.05, 1, 0.01), kayu, 0, 0.09, -0.23, g);
+  // cobek batu di tepi depan meja: bubut berprofil, bibir y 0,35, cekungan untuk ayam
+  add(bubut([[0, 0], [0.2, 0], [0.3, 0.015], [0.335, 0.05], [0.33, 0.05], [0.29, 0.035], [0.2, 0.028], [0, 0.028]]),
+    S('beton', '#6a625e', 0.92, { ns: 1.3 }), 0, 0.3, 0.1, g);
+  add(cy(0.345, 0.35, 0.018), S('', '#4e4844', 0.85), 0, 0.318, 0.1, g); // alas cobek
+  // daun pisang menjulur keluar cobek supaya kontak duduk + sambal terbaca
+  const daun = add(cy(0.45, 0.47, 0.014, 48), S('', '#2f9e57', 0.5, { env: 0.7 }), 0, 0.342, 0.1, g);
+  daun.scale.z = 0.82;
+  for (const s of [-1, 1]) add(bx(0.28, 0.012, 0.2, 1, 0.02), S('', '#37b364', 0.5), s * 0.47, 0.336, 0.12, g, [0, s * 0.25, s * -0.06]);
+  // label kecil di depan meja
+  const lab = add(pl(0.56, 0.14), papan('AYAM GEPREK', 900, 250, '#c9342c', '#fff3d6', 150, { tepi: '#fff3d6' }), 0, 0.135, 0.315, g);
+  lab.castShadow = false;
+  // mangkuk sambal + timun di samping cobek, ulekan tergeletak (sudah pensiun)
+  add(bubut([[0, 0], [0.06, 0], [0.085, 0.025], [0.095, 0.06]]), S('', '#fff6e6', 0.32, { env: 0.9 }), -0.31, 0.3, -0.18, g);
+  add(cy(0.075, 0.085, 0.025), S('', '#d93a32', 0.28, { env: 1.15 }), -0.31, 0.355, -0.18, g);
+  add(cy(0.03, 0.03, 0.15), S('', '#57b364', 0.4, { env: 0.8 }), 0.32, 0.332, -0.16, g, [Math.PI / 2, 0, 0.5]);
+  add(cy(0.026, 0.026, 0.13), S('', '#7cc47f', 0.4, { env: 0.8 }), 0.34, 0.33, -0.04, g, [Math.PI / 2, 0, 0.9]);
+}
+
+/** Ayam geprek di cobek: kulit keemasan halus + sambal merah di atasnya.
+ *  world.geprek[i-1] menekan: memipih, melebar, sambal menyebar ke daun. */
+function ayamGeprek(A, i) {
+  const { S, add, cy, pr, tiap } = A, g = pr('ayam' + i);
+  const badan = new THREE.Group(); g.add(badan);
+  halus(A, badan, [
+    telur([0, 0.045, 0], [0.21, 0.055, 0.155], 0, 0.05),
+    ruas([0.13, 0.045, 0.07], [0.3, 0.09, 0.17], 0.058, 0.034, 0, 0.04),
+    ruas([-0.13, 0.045, 0.07], [-0.3, 0.09, 0.17], 0.058, 0.034, 0, 0.04),
+    telur([0.335, 0.1, 0.19], [0.038, 0.03, 0.03], 2, 0.025),
+    telur([-0.335, 0.1, 0.19], [0.038, 0.03, 0.03], 2, 0.025),
+    telur([0.24, 0.062, 0.1], [0.095, 0.052, 0.09], 0, 0.035),
+    telur([-0.24, 0.062, 0.1], [0.095, 0.052, 0.09], 0, 0.035),
+    telur([0, 0.085, 0], [0.14, 0.036, 0.105], 1, 0.04),
+  ], { warna: ['#e08a35', '#d93a32', '#fff6e6'], kasar: 0.38, kilap: 0.65, h: 0.0022 });
+  const sambal = add(bubut([[0, 0], [0.24, 0], [0.31, 0.008], [0.33, 0.02], [0.3, 0.03], [0, 0.034]], 128), S('', '#c92a22', 0.26, { env: 1.2 }), 0, 0.004, 0, g);
+  sambal.scale.z = 0.8;
+  tiap((s) => {
+    const k = Math.max(0, Math.min(1, (s.geprek || [])[i - 1] || 0));
+    badan.scale.set(1.95 + 0.35 * k, 1 - 0.38 * k, 1.25 + 0.25 * k);
+    sambal.scale.set(1.18 + 0.6 * k, 1, (1.18 + 0.6 * k) * 0.82);
+  });
+}
+
+/** Papan menu berdiri di trotoar. */
+function papanMenu(A) {
+  const { S, add, bx, pl, papan, pr } = A, g = pr('papanMenu');
+  const kayu = S('kayu', '#7a4e2e', 0.78);
+  for (const s of [-1, 1]) add(bx(0.06, 1.05, 0.06, 1, 0.012), kayu, s * 0.34, 0.52, 0, g, [0.16, 0, 0]);
+  add(bx(0.86, 0.78, 0.05, 1.2, 0.02), S('kayu', '#a87048', 0.62), 0, 0.72, 0.06, g, [0.16, 0, 0]);
+  const muka = add(pl(0.78, 0.7), papan('AYAM\nGEPREK\nSAMBAL • ES TEH', 800, 720, '#2f7a4a', '#fff3d6', 170, { tepi: '#ffd23a' }), 0, 0.72, 0.095, g, [0.16, 0, 0]);
+  muka.castShadow = false;
+}
+
+function bangkuPanjang(A) {
+  const { S, add, bx, pr } = A, g = pr('bangkuPanjang');
+  add(bx(1.7, 0.07, 0.42, 1.2, 0.02), S('kayu', '#c98a5a', 0.58), 0, 0.44, 0, g);
+  for (const s of [-1, 1]) add(bx(0.09, 0.42, 0.36, 1, 0.015), S('kayu', '#7a4e2e', 0.78), s * 0.68, 0.21, 0, g);
+  add(bx(1.3, 0.05, 0.05, 1, 0.01), S('kayu', '#a87048', 0.65), 0, 0.14, 0, g);
+}
+
+/** Piring nasi ayam geprek + sambal + timun, untuk meja makan warga. */
+function piringAyam(A) {
+  const { S, add, cy, pr } = A, g = pr('piringAyam');
+  add(bubut([[0, 0], [0.13, 0], [0.19, 0.02], [0.21, 0.045]]), S('', '#fff6e6', 0.3, { env: 0.95 }), 0, 0, 0, g);
+  halus(A, g, [telur([-0.07, 0.07, -0.03], [0.09, 0.06, 0.085], 0, 0.03)], { warna: '#fffaf0', kasar: 0.55 });
+  ayamKecil(A, g, 0.08, 0.03, 0.04, 0.78, 0.6);
+  add(cy(0.05, 0.06, 0.025), S('', '#d93a32', 0.28, { env: 1.15 }), -0.12, 0.05, 0.1, g);
+  add(cy(0.028, 0.028, 0.1), S('', '#57b364', 0.4), 0.02, 0.055, -0.13, g, [Math.PI / 2, 0, 0.4]);
+}
+
+/** Gelas es teh berlabel dengan sedotan. */
+function esTeh(A) {
+  const { S, add, cy, pl, pr } = A, g = pr('esTeh');
+  add(bubut([[0, 0], [0.055, 0], [0.07, 0.02], [0.082, 0.2], [0.088, 0.24]]), S('', '#a85a1e', 0.14, { tr: 0.32, env: 1.5 }), 0, 0, 0, g);
+  add(cy(0.08, 0.078, 0.02), S('', '#7a3c12', 0.18, { env: 1.3 }), 0, 0.225, 0, g);
+  add(cy(0.011, 0.011, 0.3), S('', '#d94f70', 0.4), 0.035, 0.3, 0, g, [0, 0, -0.22]);
+  const l = add(pl(0.11, 0.055), label(A, 'ES TEH', '#2f6fc4'), 0, 0.12, 0.084, g); l.castShadow = false;
+}
+
+/** Ulekan batu tergeletak di tanah/meja — sudah pensiun, tidak dipakai lagi. */
+function ulekan(A) {
+  const { S, add, pr } = A, g = pr('ulekan');
+  const batu = S('beton', '#6a625e', 0.92, { ns: 1.3 });
+  add(tabung([[0, 0.045, 0], [0.1, 0.05, 0.02], [0.2, 0.04, 0.03]], 0.042, 0.03, 32, 18), batu, 0, 0, 0, g);
+  add(bubut([[0, 0], [0.045, 0], [0.055, 0.03], [0.04, 0.06], [0, 0.065]]), batu, 0.24, 0, 0.05, g);
+}
+
+/** Tali antrean: dua tiang + tali merah melengkung di depan warung. */
+function taliAntre(A) {
+  const { S, add, cy, sp, pr, krom } = A, g = pr('taliAntre');
+  for (const s of [-1, 1]) {
+    add(cy(0.16, 0.19, 0.04), krom, s * 1.05, 0.02, 0, g);
+    add(cy(0.022, 0.022, 0.92), krom, s * 1.05, 0.48, 0, g);
+    add(sp(0.045), krom, s * 1.05, 0.96, 0, g);
+  }
+  add(tabung([[-1.05, 0.92, 0], [-0.4, 0.72, 0], [0.4, 0.72, 0], [1.05, 0.92, 0]], 0.028, 0.028, 48, 14), S('', '#c9342c', 0.6), 0, 0, 0, g);
+}
