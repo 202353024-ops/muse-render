@@ -3666,14 +3666,14 @@ HOOK.celanaDimas = (p, x, o) => {
   const duduk = Math.max(0, Math.min(1, o.duduk || 0)), lantai = 978 - (o.py || 0);
   for (const s of [-1, 1]) {
     const [u0, v0] = telapakDimas(x, o, s);
-    const u = campur(u0, x + s * 108, duduk), v = campur(v0, lantai, duduk);
-    const lutut = [campur(x + s * 52, x + s * 128, duduk), campur(852, 800, duduk)];
+    const u = campur(u0, x + ((s < 0 ? o.fL : o.fR) ? (s < 0 ? o.fL[0] : o.fR[0]) : s * 148), Math.max(duduk, (s < 0 ? o.fL : o.fR) ? 1 : 0)), v = campur(v0, lantai, duduk);
+    const lutut = [campur(x + s * 52, x + s * 152, duduk), campur(852, 788, duduk)];
     // betis kulit dari lutut ke punggung kaki di sandal
     p.poly([[lutut[0] - 30, lutut[1]], [lutut[0] + 30, lutut[1]], [u + 27, v - 48], [u - 27, v - 48]], o.skin || "#d99a6c", 9);
     sandalDimas(p, u, v, s, o);
   }
   for (const s of [-1, 1]) {
-    const kx = campur(x + s * 90, x + s * 132, duduk), ky = campur(852, 806, duduk);
+    const kx = campur(x + s * 90, x + s * 150, duduk), ky = campur(852, 758, duduk);
     p.poly([[x, 716], [x + s * 94, 716], [kx, ky], [campur(x + s * 8, x + s * 44, duduk), ky]], "#8a5a34", 10);
     p.stroke([[kx - s * 8, ky - 18], [campur(x + s * 14, x + s * 52, duduk), ky - 18]], 7, "#f0d0a8");
     p.stroke([[x + s * 62, 742], [x + s * 62, 792]], 5, "#6e4526"); // saku
@@ -3689,8 +3689,8 @@ HOOK.celanaLaras = (p, x, o) => {
     const ph = (o.jln ?? o.step ?? 0) + (s > 0 ? Math.PI : 0), lat = o.lat || 0;
     const up = jalan ? Math.max(0, Math.sin(ph)) * 44 * (o.ljk ?? 1) : 0;
     const u0 = jalan ? x + s * 42 * (1 - 0.6 * Math.abs(lat)) + lat * -52 * Math.cos(ph) : x + s * 48;
-    const u = campur(u0, x + s * 104, duduk), v = campur(978 - up, lantai, duduk);
-    const lutut = [campur(x + s * 50, x + s * 124, duduk), campur(848, 798, duduk)];
+    const u = campur(u0, x + ((s < 0 ? o.fL : o.fR) ? (s < 0 ? o.fL[0] : o.fR[0]) : s * 144), Math.max(duduk, (s < 0 ? o.fL : o.fR) ? 1 : 0)), v = campur(978 - up, lantai, duduk);
+    const lutut = [campur(x + s * 50, x + s * 148, duduk), campur(848, 786, duduk)];
     // tungkai jeans pinggul -> lutut -> pergelangan
     p.poly([[x + s * 18, 720], [x + s * 92, 720], [lutut[0] + 34, lutut[1]], [lutut[0] - 34, lutut[1]]], jeans, 10);
     p.poly([[lutut[0] - 32, lutut[1] - 6], [lutut[0] + 32, lutut[1] - 6], [u + 28, v - 52], [u - 28, v - 52]], jeans, 10);
@@ -3711,14 +3711,14 @@ HOOK.celanaLaras = (p, x, o) => {
 HOOK.dudukRok = (p, x, o) => {
   const duduk = Math.max(0, Math.min(1, o.duduk || 0)), lantai = 978 - (o.py || 0);
   for (const s of [-1, 1]) {
-    const u = campur(x + s * 48, x + s * 112, duduk), v = campur(978, lantai, duduk);
-    const lutut = [campur(x + s * 50, x + s * 124, duduk), campur(852, 802, duduk)];
+    const u = campur(x + s * 48, x + ((s < 0 ? o.fL : o.fR) ? (s < 0 ? o.fL[0] : o.fR[0]) : s * 146), Math.max(duduk, (s < 0 ? o.fL : o.fR) ? 1 : 0)), v = campur(978, lantai, duduk);
+    const lutut = [campur(x + s * 50, x + s * 150, duduk), campur(852, 790, duduk)];
     p.poly([[lutut[0] - 29, lutut[1] - 8], [lutut[0] + 29, lutut[1] - 8], [u + 25, v - 46], [u - 25, v - 46]], o.skin || "#e2a878", 9);
     p.poly(rrect(u - 46, v - 16, u + 46, v + 4, 8), "#fff6e6", 9);
     p.poly([...curve([u - 36, v - 16], [u - 34, v - 48], [u - 12, v - 60], 7), ...curve([u + 12, v - 60], [u + 34, v - 48], [u + 36, v - 16], 7)], o.skin || "#e2a878", 9);
     p.stroke(curve([u - 34, v - 22], [u, v - 44], [u + 34, v - 22], 8), 13, o.shoe || "#7a4a2c");
   }
-  const hemY = campur(872, 792, duduk), hemX = campur(104, 126, duduk);
+  const hemY = campur(872, 746, duduk), hemX = campur(104, 116, duduk);
   p.poly([[x - 92, 706], [x + 92, 706], [x + hemX, hemY], [x - hemX, hemY]], o.cloth, 10);
   p.stroke([[x - hemX + 8, hemY - 16], [x + hemX - 8, hemY - 16]], 7, mul(o.cloth, [0.7, 0.64, 0.78]));
   for (const dx of [-56, 0, 56]) p.stroke(curve([x + dx, 730], [x + dx * 1.35, (730 + hemY) / 2], [x + dx * 1.6, hemY - 8], 8), 5, mul(o.cloth, [0.72, 0.66, 0.8]));
@@ -3728,8 +3728,8 @@ HOOK.dudukCelana = (p, x, o) => {
   const duduk = Math.max(0, Math.min(1, o.duduk || 0)), lantai = 978 - (o.py || 0);
   const [c, sol, ak] = o.ks || [o.shoe || "#f7f4ee", "#ffffff", "#2f6fc4"];
   for (const s of [-1, 1]) {
-    const u = campur(x + s * 46, x + s * 108, duduk), v = campur(978, lantai, duduk);
-    const lutut = [campur(x + s * 50, x + s * 122, duduk), campur(850, 800, duduk)];
+    const u = campur(x + s * 46, x + ((s < 0 ? o.fL : o.fR) ? (s < 0 ? o.fL[0] : o.fR[0]) : s * 144), Math.max(duduk, (s < 0 ? o.fL : o.fR) ? 1 : 0)), v = campur(978, lantai, duduk);
+    const lutut = [campur(x + s * 50, x + s * 148, duduk), campur(850, 788, duduk)];
     p.poly([[x + s * 16, 718], [x + s * 92, 718], [lutut[0] + 34, lutut[1]], [lutut[0] - 34, lutut[1]]], o.pant, 10);
     p.poly([[lutut[0] - 32, lutut[1] - 6], [lutut[0] + 32, lutut[1] - 6], [u + 28, v - 52], [u - 28, v - 52]], o.pant, 10);
     p.poly(rrect(u - 30, v - 66, u + 30, v - 44, 7), mul(o.pant, [0.74, 0.7, 0.8]), 7);

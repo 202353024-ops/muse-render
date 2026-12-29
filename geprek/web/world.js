@@ -8,7 +8,7 @@
 import * as THREE from './lib/three.module.js';
 import { alat, muatTekstur } from './world-tools.js';
 import { jalan, kota, kendaraan, perabotJalan, latarDepan } from './world-sets.js';
-import { halus, telur, ruas, bubut, tabung } from './smooth-tools.js';
+import { halus, telur, ruas, bubut, tabung, rgb, derau } from './smooth-tools.js';
 export { muatTekstur };
 
 export function bangun(scene) {
@@ -110,55 +110,98 @@ function warung(A, nama, teks, warna, dindingC) {
   tiap((s) => { lampuM.emissiveIntensity = 0.25 + (s.malam || 0) * 3.2; });
 }
 
-/** Stasiun geprek: meja kayu rangka terbuka (kaki tokoh terlihat di bawahnya,
- *  tidak menembus panel), cobek batu besar di atasnya, daun pisang + sambal.
- *  Permukaan duduk = bibir cobek y lokal 0,35 di tepi depan; ayam di prop terpisah. */
+/** Stasiun geprek revisi: meja sempit rangka terbuka (lebar 0,64) supaya betis
+ *  tokoh duduk mengapit meja di kiri-kanan, tidak menembus daun meja/label;
+ *  cobek batu besar di tepi depan, bibir y lokal 0,35 (dunia 0,47). Ayam +
+ *  daun pisang di prop ayam terpisah, di depan kartu tokoh, supaya utuh
+ *  terlihat sebelum/saat/sesudah duduk. */
 function stasiun(A, i) {
   const { S, add, bx, cy, pl, papan, pr } = A, g = pr('stasiun' + i);
   const kayu = S('kayu', '#a87048', 0.62), kayuTua = S('kayu', '#7a4e2e', 0.78);
-  add(bx(0.8, 0.06, 0.6, 1.2, 0.02), S('kayu', '#c98a5a', 0.55), 0, 0.27, 0, g); // daun meja, atas y 0,30
-  for (const a of [-1, 1]) for (const b of [-1, 1]) add(bx(0.07, 0.27, 0.07, 1, 0.012), kayuTua, a * 0.33, 0.135, b * 0.23, g);
-  add(bx(0.66, 0.05, 0.05, 1, 0.01), kayu, 0, 0.09, 0.23, g);
-  add(bx(0.66, 0.05, 0.05, 1, 0.01), kayu, 0, 0.09, -0.23, g);
-  // cobek batu di tepi depan meja: bubut berprofil, bibir y 0,35, cekungan untuk ayam
-  add(bubut([[0, 0], [0.2, 0], [0.3, 0.015], [0.335, 0.05], [0.33, 0.05], [0.29, 0.035], [0.2, 0.028], [0, 0.028]]),
-    S('beton', '#6a625e', 0.92, { ns: 1.3 }), 0, 0.3, 0.1, g);
-  add(cy(0.345, 0.35, 0.018), S('', '#4e4844', 0.85), 0, 0.318, 0.1, g); // alas cobek
-  // daun pisang menjulur keluar cobek supaya kontak duduk + sambal terbaca
-  const daun = add(cy(0.45, 0.47, 0.014, 48), S('', '#2f9e57', 0.5, { env: 0.7 }), 0, 0.342, 0.1, g);
-  daun.scale.z = 0.82;
-  for (const s of [-1, 1]) add(bx(0.28, 0.012, 0.2, 1, 0.02), S('', '#37b364', 0.5), s * 0.47, 0.336, 0.12, g, [0, s * 0.25, s * -0.06]);
-  // label kecil di depan meja
-  const lab = add(pl(0.56, 0.14), papan('AYAM GEPREK', 900, 250, '#c9342c', '#fff3d6', 150, { tepi: '#fff3d6' }), 0, 0.135, 0.315, g);
+  add(bx(0.64, 0.06, 0.52, 1.2, 0.02), S('kayu', '#c98a5a', 0.55), 0, 0.27, 0, g); // daun meja, atas y 0,30
+  for (const a of [-1, 1]) for (const b of [-1, 1]) add(bx(0.07, 0.27, 0.07, 1, 0.012), kayuTua, a * 0.26, 0.135, b * 0.19, g);
+  for (const a of [-1, 1]) add(bx(0.05, 0.05, 0.38, 1, 0.01), kayu, a * 0.26, 0.09, 0, g); // palang samping saja, depan bebas kaki+label
+  // cobek batu besar di tepi depan: dinding depan tebal terbaca, cekungan untuk daun+ayam
+  add(bubut([[0, 0], [0.2, 0], [0.27, 0.012], [0.305, 0.045], [0.3, 0.05], [0.26, 0.038], [0.17, 0.03], [0, 0.03]]),
+    S('beton', '#6a625e', 0.92, { ns: 1.3 }), 0, 0.3, 0.16, g);
+  add(cy(0.31, 0.32, 0.018), S('', '#4e4844', 0.85), 0, 0.306, 0.16, g); // alas cobek
+  // label di muka meja, di antara kedua betis tokoh duduk
+  const lab = add(pl(0.46, 0.125), papan('AYAM GEPREK', 900, 250, '#c9342c', '#fff3d6', 150, { tepi: '#fff3d6' }), 0, 0.145, 0.268, g);
   lab.castShadow = false;
-  // mangkuk sambal + timun di samping cobek, ulekan tergeletak (sudah pensiun)
-  add(bubut([[0, 0], [0.06, 0], [0.085, 0.025], [0.095, 0.06]]), S('', '#fff6e6', 0.32, { env: 0.9 }), -0.31, 0.3, -0.18, g);
-  add(cy(0.075, 0.085, 0.025), S('', '#d93a32', 0.28, { env: 1.15 }), -0.31, 0.355, -0.18, g);
-  add(cy(0.03, 0.03, 0.15), S('', '#57b364', 0.4, { env: 0.8 }), 0.32, 0.332, -0.16, g, [Math.PI / 2, 0, 0.5]);
-  add(cy(0.026, 0.026, 0.13), S('', '#7cc47f', 0.4, { env: 0.8 }), 0.34, 0.33, -0.04, g, [Math.PI / 2, 0, 0.9]);
+  // mangkuk sambal + timun di belakang cobek, tidak di jalur kaki
+  add(bubut([[0, 0], [0.06, 0], [0.085, 0.025], [0.095, 0.06]]), S('', '#fff6e6', 0.32, { env: 0.9 }), -0.24, 0.3, -0.17, g);
+  add(cy(0.075, 0.085, 0.025), S('', '#d93a32', 0.28, { env: 1.15 }), -0.24, 0.355, -0.17, g);
+  add(cy(0.03, 0.03, 0.15), S('', '#57b364', 0.4, { env: 0.8 }), 0.25, 0.332, -0.15, g, [Math.PI / 2, 0, 0.5]);
+  add(cy(0.026, 0.026, 0.13), S('', '#7cc47f', 0.4, { env: 0.8 }), 0.27, 0.33, -0.04, g, [Math.PI / 2, 0, 0.9]);
 }
 
-/** Ayam geprek di cobek: kulit keemasan halus + sambal merah di atasnya.
- *  world.geprek[i-1] menekan: memipih, melebar, sambal menyebar ke daun. */
+/** Ayam geprek utuh di atas daun pisang di cobek, di depan panggul tokoh.
+ *  Bentuk terbaca: badan ayam goreng keemasan tebal, paha dengan tulang putih
+ *  menonjol ke depan-kanan, potongan kedua di kiri, sambal chunky merah di
+ *  atas/depan, daun pisang menjulur kiri-kanan. world.geprek[i-1] k 0..1
+ *  SIKLUS: k=0 ayam utuh (tokoh berdiri), k=1 ayam gepeng (tokoh duduk
+ *  menggeprek), kembali utuh saat tokoh berdiri lagi, berulang. */
 function ayamGeprek(A, i) {
-  const { S, add, cy, pr, tiap } = A, g = pr('ayam' + i);
+  const { S, add, cy, sp, bx, pr, tiap } = A, g = pr('ayam' + i);
+  // daun pisang: lembaran elips + lipatan menjulur kiri-kanan + urat tengah
+  const daun = new THREE.Group(); g.add(daun);
+  const lembar = add(cy(0.29, 0.31, 0.014, 64), S('', '#2f9e57', 0.5, { env: 0.7 }), 0, 0.004, 0, daun);
+  lembar.scale.z = 0.8;
+  for (const s of [-1, 1]) add(bx(0.19, 0.012, 0.17, 1, 0.02), S('', '#37b364', 0.5), s * 0.34, -0.006, 0.02, daun, [0, s * 0.22, s * -0.18]);
+  add(bx(0.52, 0.008, 0.03, 1, 0.004), S('', '#57c47f', 0.5), 0, 0.013, 0.1, daun, [0, 0.12, 0]);
+  // badan ayam: satu kulit halus, bagian 0 emas, 1 sambal, 2 tulang, 3 kulit gelap renyah
   const badan = new THREE.Group(); g.add(badan);
   halus(A, badan, [
-    telur([0, 0.045, 0], [0.21, 0.055, 0.155], 0, 0.05),
-    ruas([0.13, 0.045, 0.07], [0.3, 0.09, 0.17], 0.058, 0.034, 0, 0.04),
-    ruas([-0.13, 0.045, 0.07], [-0.3, 0.09, 0.17], 0.058, 0.034, 0, 0.04),
-    telur([0.335, 0.1, 0.19], [0.038, 0.03, 0.03], 2, 0.025),
-    telur([-0.335, 0.1, 0.19], [0.038, 0.03, 0.03], 2, 0.025),
-    telur([0.24, 0.062, 0.1], [0.095, 0.052, 0.09], 0, 0.035),
-    telur([-0.24, 0.062, 0.1], [0.095, 0.052, 0.09], 0, 0.035),
-    telur([0, 0.085, 0], [0.14, 0.036, 0.105], 1, 0.04),
-  ], { warna: ['#e08a35', '#d93a32', '#fff6e6'], kasar: 0.38, kilap: 0.65, h: 0.0022 });
-  const sambal = add(bubut([[0, 0], [0.24, 0], [0.31, 0.008], [0.33, 0.02], [0.3, 0.03], [0, 0.034]], 128), S('', '#c92a22', 0.26, { env: 1.2 }), 0, 0.004, 0, g);
-  sambal.scale.z = 0.8;
+    telur([0, 0.09, -0.02], [0.175, 0.105, 0.145], 0, 0.05),
+    telur([-0.13, 0.075, 0.045], [0.1, 0.082, 0.095], 3, 0.04),
+    ruas([0.08, 0.07, 0.04], [0.2, 0.105, 0.14], 0.075, 0.05, 0, 0.04),
+    telur([0.165, 0.085, 0.12], [0.088, 0.078, 0.085], 0, 0.035),
+    telur([0.04, 0.155, -0.06], [0.105, 0.05, 0.085], 3, 0.035),
+    telur([-0.08, 0.14, 0.06], [0.08, 0.048, 0.07], 0, 0.03),
+    telur([0.12, 0.13, -0.09], [0.07, 0.045, 0.065], 3, 0.03),
+    telur([-0.17, 0.11, -0.04], [0.055, 0.045, 0.06], 3, 0.025),
+    telur([0.02, 0.19, 0.02], [0.07, 0.035, 0.06], 3, 0.025),
+  ], { warna: (x, y, z) => { const n = derau(x * 26, y * 26, z * 26), m = derau(x * 70 + 9, y * 70, z * 70);
+      const a = rgb('#e09a3a'), b = rgb('#9c4f16'), c = rgb('#f2bc62'), k = Math.max(0, Math.min(1, (n - 0.32) * 1.9));
+      return [0, 1, 2].map((j) => (a[j] + (b[j] - a[j]) * k) * (0.82 + 0.36 * m) + (m > 0.78 ? (c[j] - a[j]) * 0.35 : 0)); },
+    kasar: 0.52, kilap: 0.35, h: 0.0085 });
+  // tulang paha terpisah supaya bisa menekuk saat ditekan
+  const tulang = new THREE.Group(); tulang.position.set(0.2, 0.105, 0.14); g.add(tulang);
+  halus(A, tulang, [
+    ruas([-0.03, -0.02, -0.03], [0.07, 0.055, 0.065], 0.032, 0.027, 0, 0.02),
+    telur([0.09, 0.075, 0.08], [0.047, 0.042, 0.044], 0, 0.02),
+    telur([0.065, 0.045, 0.095], [0.038, 0.034, 0.037], 0, 0.018),
+  ], { warna: ['#fff6e6'], kasar: 0.32, kilap: 0.6, h: 0.0065 });
+  // sambal chunky: gumpalan di atas/depan ayam + genangan di daun
+  const sambal = new THREE.Group(); g.add(sambal);
+  halus(A, sambal, [
+    telur([0.0, 0.17, 0.02], [0.085, 0.045, 0.07], 0, 0.03),
+    telur([-0.09, 0.145, 0.08], [0.058, 0.04, 0.052], 0, 0.026),
+    telur([0.1, 0.14, 0.07], [0.052, 0.038, 0.048], 1, 0.026),
+    telur([-0.02, 0.12, 0.13], [0.068, 0.04, 0.045], 0, 0.026),
+    telur([0.05, 0.195, -0.03], [0.045, 0.032, 0.042], 1, 0.022),
+    telur([-0.14, 0.11, 0.02], [0.042, 0.032, 0.04], 1, 0.022),
+    telur([0.15, 0.105, -0.02], [0.04, 0.03, 0.038], 0, 0.02),
+  ], { warna: ['#c92a22', '#e0472e'], kasar: 0.24, kilap: 0.85, h: 0.0075 });
+  const genang = add(bubut([[0, 0], [0.16, 0], [0.215, 0.006], [0.23, 0.016], [0.2, 0.024], [0, 0.027]], 96), S('', '#a81f18', 0.24, { env: 1.25 }), 0, 0.008, 0.03, sambal);
+  genang.scale.z = 0.82;
+  for (const [x, y, z, c] of [[-0.05,0.2,0.05,'#ffd9a0'],[0.06,0.19,0.09,'#57b364'],[0.0,0.15,0.16,'#ffd9a0'],[-0.12,0.16,0.1,'#e0472e'],[0.12,0.155,0.1,'#ffd9a0'],[0.03,0.22,-0.02,'#57b364']])
+    add(sp(0.013), S('', c, 0.35, { env: 0.9 }), x, y, z, sambal);
+  // cipratan sambal di daun: muncul membesar sesudah tekanan, lalu menetap
+  const ciprat = [];
+  for (const [x, z, r] of [[-0.3, 0.14, 0.032], [0.31, 0.1, 0.038], [-0.24, -0.1, 0.026], [0.26, -0.12, 0.03], [0.05, 0.24, 0.034], [-0.12, 0.22, 0.024]]) {
+    const c = add(sp(r), S('', '#c92a22', 0.24, { env: 1.2 }), x, 0.016, z, g); c.scale.y = 0.35; ciprat.push(c);
+  }
   tiap((s) => {
-    const k = Math.max(0, Math.min(1, (s.geprek || [])[i - 1] || 0));
-    badan.scale.set(1.95 + 0.35 * k, 1 - 0.38 * k, 1.25 + 0.25 * k);
-    sambal.scale.set(1.18 + 0.6 * k, 1, (1.18 + 0.6 * k) * 0.82);
+    const k = Math.max(0, Math.min(1.15, (s.geprek || [])[i - 1] || 0));
+    badan.scale.set(1 + 0.34 * k, 1 - 0.56 * k, 1 + 0.28 * k);
+    badan.position.y = -0.012 * k;
+    tulang.rotation.set(0.5 * k, 0, -0.42 * k);
+    tulang.position.set(0.2 + 0.055 * k, 0.105 - 0.05 * k, 0.14 + 0.035 * k);
+    sambal.scale.set(1 + 0.5 * k, 1 - 0.42 * k, 1 + 0.45 * k);
+    sambal.position.y = -0.05 * k;
+    daun.scale.set(1 + 0.16 * k, 1, 1 + 0.12 * k);
+    for (const c of ciprat) { const u = Math.max(0.001, Math.min(1, k * 1.6 - 0.25)); c.scale.set(u, 0.35 * u, u); }
   });
 }
 
