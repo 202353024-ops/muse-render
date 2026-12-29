@@ -1,0 +1,8 @@
+<!doctype html><html><body><canvas id="c" width="270" height="480"></canvas>
+<script>window.addEventListener('error',e=>{window.err=String(e.message)});window.addEventListener('unhandledrejection',e=>{window.err=String(e.reason&&(e.reason.stack||e.reason.message)||e.reason)});</script>
+<script type="module" src="main.js" onerror="window.err='main.js atau salah satu berkas yang diimpornya tidak ada di folder web. Salin ulang assets/web dari skill.'"></script>
+<script type="module">
+const Q = new URLSearchParams(location.search), i = +Q.get('i'), n = +Q.get('n'), lk = +Q.get('lk'), post = (u, b) => fetch(u, { method: 'POST', body: b });
+while (!window.ready) { if (window.err) { await post('/galat', window.err); throw 1; } await new Promise((r) => setTimeout(r, 30)); }
+try { let H = []; const F = []; for (let f = 0; f < window.TOTAL; f += lk) F.push(f); const per = Math.ceil(F.length / n); for (const f of F.slice(i * per, (i + 1) * per)) { H.push(window.periksaTabrak(f)); if (H.length > 40) { await post('/h', JSON.stringify(H)); H = []; } } await post('/h', JSON.stringify(H)); await post('/usai', ''); } catch (e) { await post('/galat', String(e && e.stack || e)); }
+</script></body></html>
