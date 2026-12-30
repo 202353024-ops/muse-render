@@ -39,7 +39,7 @@ const WARGA = [
 
 // ---------- lokasi ----------
 const ST_X = [-0.07, 0.75, 1.57], ST_Z = -8.7;              // tiga stasiun geprek rapat, muat frame vertikal
-const stasiun = (i) => ({ ['stasiun' + i]: { p:[ST_X[i-1], 0.21, ST_Z + 0.12], s:0.85 }, ['ayam' + i]: { p:[ST_X[i-1], 0.495, ST_Z + 0.18], s:0.78 } }); // DI BAWAH PANTAT: seluruh stasiun/cobek/ayam di bidang tokoh (kartu z+0,30, pusat cobek z+0,06, tepi depan cobek/papan z<+0,25 di belakang bidang kaki), tokoh duduk di atasnya, kaki mengapit, ayam terlihat di celah kaki. Kontak y: papan atas 0,450, bibir cobek 0,491, daun 0,495, ayam gepeng atas ±0,559 menempel bawah apron/celana/pantat duduk. Tidak ada ayam/sambal/daun di bawah cobek/papan.
+const stasiun = (i) => ({ ['stasiun' + i]: { p:[ST_X[i-1], 0.21, ST_Z + 0.12], s:0.85 }, ['ayam' + i]: { p:[ST_X[i-1], 0.428, ST_Z + 0.18], s:0.88 } }); // DI BAWAH PANTAT: seluruh stasiun/cobek/ayam di bidang tokoh (kartu z+0,30, pusat cobek z+0,06, tepi depan cobek/papan z<+0,25 di belakang bidang kaki), tokoh duduk di atasnya, kaki mengapit, ayam terlihat di celah kaki. Dudukan direndahkan (kaki dipendekkan di world.js): kontak y papan atas 0,391, bibir cobek 0,431, daun 0,435, ayam gepeng atas ±0,499 menempel bawah apron/celana/pantat duduk (py duduk 87). Tidak ada ayam/sambal/daun di bawah cobek/papan.
 const STASIUN = { ...stasiun(1), ...stasiun(2), ...stasiun(3) };
 const WARUNG = { warungSari:{ p:[0.75,0.12,-11.15], r:[0,-0.06,0], s:0.86 } };   // banner di tengah bertiga
 // motor ukuran NORMAL (tanpa skala), profil kiri-depan utuh; yang kecil hanya stasiun/ayam geprek
@@ -54,7 +54,7 @@ const dudukP = (i) => [ST_X[i-1], 0.12, ST_Z + 0.30];         // kartu tokoh z+0
 // warga ke-6 (toska, cepol) di depan kanan, tidak tertutup Laras/badan trio
 const WARGA_P = [[-0.48,-8.85],[-0.72,-9.12],[1.92,-9.12],[2.12,-9.02],[1.68,-9.15],[2.08,-8.72]]; // belakang kanan dimajukan menjauhi krat botol/counter warung (temuan tabrak S02-S04/S09)
 const WARGA_DEKAT = [[-0.35,-9.45],[0.08,-9.62],[1.42,-9.62],[1.85,-9.45],[-0.62,-9.72],[1.82,-9.3]]; // toska dekat dimajukan menjauhi krat warung (temuan S11) // latar shot dekat S11/S17
-const DIMAS_P = [0.62,0.12,-8.18], LARAS_P = [1.92,0.12,-8.18];
+const DIMAS_P = [0.66,0.12,-8.18], LARAS_P = [1.92,0.12,-8.18]; // Dimas berdiri sedikit digeser kanan (tidak sampai terpotong frame) + label stasiun digeser kiri, supaya label tidak tepat di antara kedua kakinya
 
 const adegan = (s, look, act, world, o = {}) => ({
   cam: o.keys ? K(s, o.keys.map(([t,p,l,f,r,e]) => [t, cam(p, l || look, f ?? o.fov ?? 46, r ?? 0), e || 'io']))
@@ -84,12 +84,13 @@ const siklus = (s, ts, opsi = {}) => {
   }
   const hentak = ts.length ? Math.max(...ts.map(t => clamp(dip(s, t + 0.03, 4.5), 0, 1))) : 0;
   duduk = clamp(duduk, 0, 1);
-  return { duduk: q(duduk, 3), py: q(60 * duduk + 8 * hentak), k: q(clamp(k + 0.07 * hentak, 0, 1.08), 3) };
+  // py 87: pinggul turun mengikuti dudukan yang direndahkan, kontak pantat-ayam tetap pas
+  return { duduk: q(duduk, 3), py: q(87 * duduk + 13 * hentak), k: q(clamp(k + 0.1 * hentak, 0, 1.12), 3) };
 };
 // S07 tiga hari: tiap hari berdiri-utuh lalu duduk-gepeng, potongan hari
 // berikutnya kembali berdiri-utuh (siklus berulang per hari).
 const siklusHari = (s, t) => { const ph = (s - t) % 0.72, duduk = E(ph, 0.04, 0.44);
-  return { duduk: q(duduk, 3), py: q(60 * duduk + 8 * clamp(dip(ph, 0.45, 4.5), 0, 1)),
+  return { duduk: q(duduk, 3), py: q(87 * duduk + 8 * clamp(dip(ph, 0.45, 4.5), 0, 1)),
     k: q(clamp(E(ph, 0.36, 0.58) + 0.07 * clamp(dip(ph, 0.45, 4.5), 0, 1), 0, 1.08), 3) }; };
 const campurT = (A, B, u) => A.map((v, i) => q(lerp(v, B[i], u), 1));
 /** pose tokoh geprek mengikuti siklus: berdiri kaki lebar mengapit meja,
@@ -105,7 +106,7 @@ const poseSiklus = (expr, look, facing, cyc, extra = {}, s = null) => {
 };
 /** tempelkan siklus ke pose dialog pz: duduk/py mengikuti siklus, kaki lebar
  *  mengapit meja, tangan gestur ikut naik bersama badan saat berdiri. */
-const denganSiklus = (pose, cyc) => { const geser = 60 - cyc.py;
+const denganSiklus = (pose, cyc) => { const geser = 87 - cyc.py;
   const tangan = (T) => T ? [T[0], q(T[1] - geser, 1), T[2], T[3], q(T[4] - geser, 1)] : T;
   return { ...pose, duduk: cyc.duduk, py: cyc.py, fL: [-142, 16], fR: [154, -5],
     ...(pose.tL ? { tL: tangan(pose.tL) } : {}), ...(pose.tR ? { tR: tangan(pose.tR) } : {}) };
@@ -385,9 +386,9 @@ const N = {
 
 const LAIN = {
   THUMB: () => adegan(0,[0.75,1.1,ST_Z+0.3],[
-    rig(0,SARI,{...poseDuduk('datar',0.3,0.2,60,{nd:2,hid:0,blink:0}),na:1},dudukP(1)),
-    rig(0,DIMAS,{...poseDuduk('nyengir',0,0,60,{nd:0,hid:0,blink:0}),na:1},dudukP(2)),
-    rig(0,LARAS,{...poseDuduk('nyengir',-0.3,-0.2,60,{nd:2,hid:0,blink:0}),na:1},dudukP(3)),
+    rig(0,SARI,{...poseDuduk('datar',0.3,0.2,87,{nd:2,hid:0,blink:0}),na:1},dudukP(1)),
+    rig(0,DIMAS,{...poseDuduk('nyengir',0,0,87,{nd:0,hid:0,blink:0}),na:1},dudukP(2)),
+    rig(0,LARAS,{...poseDuduk('nyengir',-0.3,-0.2,87,{nd:2,hid:0,blink:0}),na:1},dudukP(3)),
     ...antre(0,-1,'tepuk'),
   ],LEBAR,{geprek:[0.85,0.85,0.85],malam:1.0,light:cahayaSore(1.6),ap:0.0008,hand:0,camP:[0.75,1.82,-2.85],fov:52,roll:-2}),
   DIMAS: potret({...DIMAS,expr:'nyengir',L:'down',R:'up'},[0.45,0.12,-7.2],{world:{p:LOK,malam:0.35,geprek:[0,0,0]}}),
