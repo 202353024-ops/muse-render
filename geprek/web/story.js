@@ -39,21 +39,21 @@ const WARGA = [
 
 // ---------- lokasi ----------
 const ST_X = [-0.07, 0.75, 1.57], ST_Z = -8.7;              // tiga stasiun geprek rapat, muat frame vertikal
-const stasiun = (i) => ({ ['stasiun' + i]: { p:[ST_X[i-1], 0.12, ST_Z] }, ['ayam' + i]: { p:[ST_X[i-1], 0.462, ST_Z + 0.2] } }); // ayam di depan panggul, utuh terlihat
+const stasiun = (i) => ({ ['stasiun' + i]: { p:[ST_X[i-1], 0.12, ST_Z], s:0.8 }, ['ayam' + i]: { p:[ST_X[i-1], 0.53, ST_Z + 0.3] } }); // geprek dikecilkan (stasiun s 0,8, ayam skala 0,58 di world.js), ayam kecil di celah kaki bawah pantat, terlihat penuh
 const STASIUN = { ...stasiun(1), ...stasiun(2), ...stasiun(3) };
 const WARUNG = { warungSari:{ p:[0.75,0.12,-11.15], r:[0,-0.06,0], s:0.86 } };   // banner di tengah bertiga
-const PARKIR = { motorA:{ p:[-1.12,0.12,-8.45], r:[0,0.45,0], s:0.6 }, mobilB:{ p:[-5.0,0,-14] }, mobilG:{ p:[-8.45,0,-6], r:[0,Math.PI,0] }, angkot:{ p:[-8.4,0,-17], r:[0,Math.PI,0] } };
+const PARKIR = { motorA:{ p:[-0.62,0.12,-8.35], r:[0,0.45,0], s:0.48 }, mobilB:{ p:[-5.0,0,-14] }, mobilG:{ p:[-8.45,0,-6], r:[0,Math.PI,0] }, angkot:{ p:[-8.4,0,-17], r:[0,Math.PI,0] } };
 const PERABOT = { papanMenu:{ p:[2.5,0.12,-8.3], r:[0,-0.32,0] }, bangkuPanjang:{ p:[-1.72,0.12,-8.0], r:[0,0.4,0] },
   piringAyam:{ p:[-1.88,0.6,-8.12], r:[0,0.4,0] }, esTeh:{ p:[-1.48,0.6,-7.86] }, ulekan:{ p:[2.18,0.12,-8.15], r:[0,0.7,0] },
   taliAntre:{ p:[-1.24,0.12,-8.95], r:[0,1.35,0] }, kardusG:{ p:[2.62,0.12,-10.6], r:[0,0.5,0] } };
 const LOK = { ...WARUNG, ...STASIUN, ...PARKIR, ...PERABOT };
 const LEBAR = { ...LOK, papanMenu:undefined, bangkuPanjang:undefined, piringAyam:undefined, esTeh:undefined, taliAntre:undefined };  // shot lebar bersih tepi
-const dudukP = (i) => [ST_X[i-1], 0.12, ST_Z + 0.1];         // kartu di belakang cobek/ayam, betis mengapit meja sempit
+const dudukP = (i) => [ST_X[i-1], 0.12, ST_Z + 0.44];         // tokoh jelas DI DEPAN gepreknya; geprek kecil di belakangnya, ayam z+0,30 tampak penuh di celah kaki bawah pantat
 // warga mengapit trio (depan kiri/kanan + belakang offset) supaya keenamnya terlihat di shot lebar;
 // warga ke-6 (toska, cepol) di depan kanan, tidak tertutup Laras/badan trio
-const WARGA_P = [[-0.82,-8.85],[-1.42,-9.28],[2.42,-9.22],[2.8,-9.12],[1.96,-9.18],[2.72,-8.72]]; // belakang kanan dimajukan menjauhi krat botol/counter warung (temuan tabrak S02-S04/S09)
-const WARGA_DEKAT = [[-0.6,-9.45],[0.05,-9.62],[1.45,-9.62],[2.12,-9.45],[-1.0,-9.72],[2.02,-9.3]]; // toska dekat dimajukan menjauhi krat warung (temuan S11) // latar shot dekat S11/S17
-const DIMAS_P = [0.34,0.12,-7.45], LARAS_P = [1.94,0.12,-7.55];
+const WARGA_P = [[-0.55,-8.85],[-0.85,-9.15],[2.05,-9.15],[2.3,-9.05],[1.8,-9.18],[2.25,-8.72]]; // belakang kanan dimajukan menjauhi krat botol/counter warung (temuan tabrak S02-S04/S09)
+const WARGA_DEKAT = [[-0.45,-9.45],[0.05,-9.62],[1.45,-9.62],[1.95,-9.45],[-0.8,-9.72],[1.9,-9.3]]; // toska dekat dimajukan menjauhi krat warung (temuan S11) // latar shot dekat S11/S17
+const DIMAS_P = [0.62,0.12,-8.18], LARAS_P = [1.92,0.12,-8.18];
 
 const adegan = (s, look, act, world, o = {}) => ({
   cam: o.keys ? K(s, o.keys.map(([t,p,l,f,r,e]) => [t, cam(p, l || look, f ?? o.fov ?? 46, r ?? 0), e || 'io']))
@@ -97,7 +97,7 @@ const poseSiklus = (expr, look, facing, cyc, extra = {}, s = null) => {
   const o = { expr, duduk: cyc.duduk, py: cyc.py, nd: 7, look, facing,
     tL: campurT([356, 720, 1, 130, 650], [340, 790, 1, 150, 728], cyc.duduk),
     tR: campurT([644, 720, 1, 130, 650], [660, 790, 1, 150, 728], cyc.duduk),
-    fL: [-146, -6], fR: [148, 0], ...extra };
+    fL: [-158, 20], fR: [176, -16], ...extra };
   if (s !== null) { o.headTilt = q((o.headTilt || 0) + 2.2 * sin(s * 1.7 + cyc.py * 0.11));
     o.look = q(o.look + 0.05 * sin(s * 0.9 + cyc.py * 0.07)); o.nd = q(o.nd + 1.6 * sin(s * 1.3 + cyc.py * 0.05)); }
   return o;
@@ -106,12 +106,12 @@ const poseSiklus = (expr, look, facing, cyc, extra = {}, s = null) => {
  *  mengapit meja, tangan gestur ikut naik bersama badan saat berdiri. */
 const denganSiklus = (pose, cyc) => { const geser = 60 - cyc.py;
   const tangan = (T) => T ? [T[0], q(T[1] - geser, 1), T[2], T[3], q(T[4] - geser, 1)] : T;
-  return { ...pose, duduk: cyc.duduk, py: cyc.py, fL: [-146, -6], fR: [148, 0],
+  return { ...pose, duduk: cyc.duduk, py: cyc.py, fL: [-158, 20], fR: [176, -16],
     ...(pose.tL ? { tL: tangan(pose.tL) } : {}), ...(pose.tR ? { tR: tangan(pose.tR) } : {}) };
 };
 /** pose duduk di stasiun: tangan di lutut, kaki menekuk napak, mata ke arah look */
 const poseDuduk = (expr, look, facing, py, extra = {}, s = null) => { const o = { expr, duduk:1, py, nd:7, look, facing,
-  tL:[340,790,1,150,728], tR:[660,790,1,150,728], fL:[-146,-6], fR:[148,0], ...extra };  // tangan bertumpu di lutut
+  tL:[340,790,1,150,728], tR:[660,790,1,150,728], fL:[-152,14], fR:[168,-10], ...extra };  // tangan bertumpu di lutut
   if (s !== null) { o.headTilt = q((o.headTilt || 0) + 2.2 * sin(s * 1.7 + py * 0.11)); o.look = q(o.look + 0.05 * sin(s * 0.9 + py * 0.07)); o.nd = q(o.nd + 1.6 * sin(s * 1.3 + py * 0.05)); } return o; };
 const cahayaSore = (pendar=1.45) => ({ ...SORE, mutu:{ pendar, sinar:0.75, neon:0.85, env:1.12 }, titik:[lampuMuka(0.75,-8.4,0.12,6)] });
 
@@ -122,7 +122,7 @@ function antre(s, t0, mode='antre', pos=WARGA_P) {
     // gerak latar hidup: goyang tumpuan, kepala/mata mengikuti aksi, ekspresi berganti
     // tiap ~1,3 dtk bergiliran (memperbaiki temuan 'diam' QC), tepuk memantul seirama
     const ganti = Math.floor((s + i * 0.43) / 1.3) % 3;
-    return m({ ...w, expr: tepuk ? (i%2?'nyengir':'ramah') : (['kepo','bingung','ramah'][(i+ganti)%3]),
+    return m({ ...w, expr: tepuk ? (i%2?'nyengir':'ramah') : (['kepo','nyengir','ramah'][(i+ganti)%3]),
       L: tepuk?'clap':(i%2?'hip':'cross'), R: tepuk?'clap':(i%2?'down':'cross'),
       wa: q((tepuk?13:5)*sin(s*(tepuk?9:2.2)+i*1.7)), wb: q(-(tepuk?13:5)*sin(s*(tepuk?9:2.2)+i*1.7+0.4)),
       facing:q((x<0.7?0.34:-0.34)*tiba + 0.06*sin(s*0.8+i*2.1)), look:q((x<0.7?0.5:-0.5)*tiba + 0.09*sin(s*1.1+i*1.3)),
@@ -138,8 +138,8 @@ const N = {
   // Dekat: ayam di cobek beralas daun pisang, Bu Sari duduk menekannya, label AYAM GEPREK terbaca.
   S01:(f,l,s)=>{ const t=a('S01'), ts=[t+1.05,t+2.35]; return adegan(s,[ST_X[0],0.95,ST_Z+0.2],[
     sariDuduk(s,ts,s<t+2.55?'datar':'ramah',0.15,0.1),
-    ...TX('GEPREK!', [0.52,1.62,ST_Z+0.4], 0.32, '#ffd23a', s-(t+1.08), 0.7),
-    ...TX('GEPREK!', [-0.44,1.56,ST_Z+0.4], 0.31, '#ff6a4a', s-(t+2.38), 0.7),
+    ...TX('GEPREK!', [0.58,1.08,ST_Z+0.4], 0.22, '#ffd23a', s-(t+1.08), 0.7),
+    ...TX('GEPREK!', [-0.88,1.28,ST_Z+0.4], 0.25, '#ff6a4a', s-(t+2.38), 0.7),
   ],{...LOK,...bunga(1.45,0.28,-5.7,0.3,0.5)},{geprek:[siklus(s,ts).k,0,0],shake:kick(s,t+1.08,0.01,0.35),keys:[
     [t,[-1.22,1.42,-4.3],[-0.02,0.8,ST_Z+0.25],46,2],[t+1.0,[-1.14,1.46,-4.5],[-0.02,0.82,ST_Z+0.25],46,1,'halus'],
     [t+1.16,[-1.06,1.5,-4.75],[-0.02,0.84,ST_Z+0.25],45,-2,'snap'],[t+3.6,[-1.1,1.53,-4.9],[-0.02,0.86,ST_Z+0.25],45,-1,'lin']]}); },
@@ -148,7 +148,7 @@ const N = {
   S02:(f,l,s)=>{ const t=a('S02'), ts=[t+0.55]; return adegan(s,[0.75,1.05,ST_Z],[
     rig(s,YU,poseSiklus('ramah',0.3,0.2,siklus(s,ts),{},s),dudukP(2)),
     ...antre(s,t-0.6),
-    ...TX('GEPREK!', [0.78,1.66,ST_Z+0.95], 0.34, '#ffd23a', s-(t+0.58), 0.62),
+    ...TX('GEPREK!', [1.28,1.18,ST_Z+0.95], 0.24, '#ffd23a', s-(t+0.58), 0.62),
   ],{...LEBAR,warungSari:undefined,warungYu:WARUNG.warungSari},{geprek:[0,siklus(s,ts).k,0],shake:kick(s,t+0.58,0.009,0.3),keys:[
     [t,[-0.05,1.64,-2.5],[0.72,1.05,ST_Z],56,2],[t+1.33,[0.05,1.68,-2.68],[0.72,1.05,ST_Z],56,1,'lin']]}); },
 
@@ -156,7 +156,7 @@ const N = {
   S03:(f,l,s)=>{ const t=a('S03'), ts=[t+0.55]; return adegan(s,[0.75,1.05,ST_Z],[
     rig(s,DE,poseSiklus('nyengir',-0.3,-0.2,siklus(s,ts),{},s),dudukP(2)),
     ...antre(s,t-0.6),
-    ...TX('GEPREK!', [0.72,1.66,ST_Z+0.95], 0.34, '#ffd23a', s-(t+0.58), 0.62),
+    ...TX('GEPREK!', [-0.1,1.32,ST_Z+0.95], 0.28, '#ffd23a', s-(t+0.58), 0.62),
   ],{...LEBAR,warungSari:undefined,warungDe:WARUNG.warungSari},{geprek:[0,siklus(s,ts).k,0],shake:kick(s,t+0.58,0.009,0.3),keys:[
     [t,[1.45,1.64,-2.5],[0.78,1.05,ST_Z],56,-2],[t+1.33,[1.35,1.68,-2.68],[0.78,1.05,ST_Z],56,-1,'lin']]}); },
 
@@ -166,11 +166,11 @@ const N = {
     rig(s,DIMAS,pz(s,[
       [t,{expr:'bingung',tL:[398,712,0,98,640],tR:[604,712,0,98,640],look:-0.6,facing:-0.4,nd:10,ikut:0.55}],
       [t+1.35,{expr:'panikDimas',tL:[356,640,1,140,600],tR:[650,640,1,156,600],look:-0.85,facing:-0.6,nd:14,headTilt:kepala(s,t+1.38),ikut:0.55},0.3],
-      [t+2.75,{expr:'bingung',tL:[386,690,1,112,632],tR:[622,690,1,124,632],look:-0.7,facing:-0.5,nd:10,ikut:0.55},0.45]]),[0.54,0.12,-7.5]),
+      [t+2.75,{expr:'bingung',tL:[386,690,1,112,632],tR:[622,690,1,124,632],look:-0.7,facing:-0.5,nd:10,ikut:0.55},0.45]]),[0.42,0.12,-7.9]),
     ...antre(s,t+0.15),
   ],LEBAR,{geprek:[siklus(s,ts).k,0,0],ap:0.0007,keys:[
-    [t,[1.55,1.66,-3.95],[0.75,1.05,ST_Z],52,-1],[t+0.4,[0.75,1.92,-1.85],[0.75,1.0,ST_Z],58,1,'snap'],
-    [t+3.67,[0.75,1.96,-1.72],[0.75,1.0,ST_Z],58,0,'lin']]}); },
+    [t,[1.55,1.66,-3.95],[0.75,1.05,ST_Z],52,-1],[t+0.4,[0.75,2.05,-2.35],[0.75,1.12,ST_Z],54,1,'snap'],
+    [t+3.67,[0.75,2.08,-2.5],[0.75,1.12,ST_Z],54,0,'lin']]}); },
 
   // S05 9,93-13,27 "Aku tanya, Bu, itu ayam digeprek pakai apa?" Mata Dimas: ayam -> Bu Sari.
   S05:(f,l,s)=>{ const t=a('S05'), ts=[t+2.5]; return adegan(s,[-0.05,1.12,ST_Z+0.25],[
@@ -178,22 +178,22 @@ const N = {
     rig(s,DIMAS,pz(s,[
       [t,{expr:'bingung',tL:[398,712,0,98,640],tR:[604,712,0,98,640],look:-0.75,facing:-0.55,nd:16,ikut:0.5}],
       [t+1.15,{expr:'talk',open:0.4,tL:[386,690,1,112,632],tR:[350,590,1,52,664],look:-0.9,facing:-0.65,nd:6,ikut:0.5},0.3],
-      [t+2.3,{expr:'panikDimas',tL:[356,612,1,140,574],tR:[342,572,1,48,650],look:-0.95,facing:-0.7,nd:2,headTilt:kepala(s,t+2.34),ikut:0.5},0.34]]),[0.54,0.12,-7.5]),
+      [t+2.3,{expr:'panikDimas',tL:[356,612,1,140,574],tR:[342,572,1,48,650],look:-0.95,facing:-0.7,nd:2,headTilt:kepala(s,t+2.34),ikut:0.5},0.34]]),[0.42,0.12,-7.9]),
     ...balon('BU, ITU AYAM\nDIGEPREK PAKAI APA?', [0.1,2.14,-8.05], 0.42, s-(t+1.2), {n:1+Math.floor(Math.max(0,s-(t+1.2))/0.24),f:-0.5}),
   ],LOK,{geprek:[siklus(s,ts).k,0,0],keys:[
-    [t,[0.75,1.96,-1.72],[0.75,1.0,ST_Z],58,0],[t+0.35,[-0.52,1.48,-4.3],[0.16,1.0,ST_Z+0.4],47,2,'snap'],
+    [t,[0.75,2.08,-2.5],[0.75,1.12,ST_Z],54,0],[t+0.35,[-0.52,1.48,-4.3],[0.16,1.0,ST_Z+0.4],47,2,'snap'],
     [t+3.33,[-0.57,1.52,-4.5],[0.16,1.0,ST_Z+0.4],47,1,'lin']]}); },
 
   // S06 13,27-16,13 "Bu Sari jawab datar, Pantat." Jeda, lalu balon satu kata; Dimas melongo.
   S06:(f,l,s)=>{ const t=a('S06'); return adegan(s,[-0.3,1.12,ST_Z+0.25],[
     rig(s,SARI,denganSiklus(pz(s,[
-      [t,{expr:'datar',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:0.7,facing:0.5,nd:3,ikut:0.45}],
-      [t+1.55,{expr:'datar',open:0.32,duduk:1,py:62,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:0.75,facing:0.55,nd:0,headTilt:-3,ikut:0.45},0.24],
-      [t+2.25,{expr:'datar',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:0.7,facing:0.5,nd:5,ikut:0.45},0.4]]),siklus(s,[t+1.6])),dudukP(1)),
+      [t,{expr:'datar',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:0.7,facing:0.5,nd:3,ikut:0.45}],
+      [t+1.55,{expr:'datar',open:0.32,duduk:1,py:62,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:0.75,facing:0.55,nd:0,headTilt:-3,ikut:0.45},0.24],
+      [t+2.25,{expr:'datar',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:0.7,facing:0.5,nd:5,ikut:0.45},0.4]]),siklus(s,[t+1.6])),dudukP(1)),
     rig(s,DIMAS,pz(s,[
       [t,{expr:'bingung',tL:[386,690,1,112,632],tR:[622,690,1,124,632],look:-0.85,facing:-0.6,nd:4,ikut:0.55}],
       [t+1.62,{expr:'melongo',tL:[340,600,1,156,566],tR:[662,600,1,166,566],look:-0.9,facing:-0.65,nd:-2,headTilt:kepala(s,t+1.66),ikut:0.55},0.22],
-      [t+2.45,{expr:'panikDimas',tL:[356,640,1,140,600],tR:[650,640,1,156,600],look:-0.85,facing:-0.6,nd:6,ikut:0.55},0.4]]),[0.64,0.12,-7.45]),
+      [t+2.45,{expr:'panikDimas',tL:[356,640,1,140,600],tR:[650,640,1,156,600],look:-0.85,facing:-0.6,nd:6,ikut:0.55},0.4]]),[0.48,0.12,-7.95]),
     ...balon('PANTAT.', [-0.02,2.12,ST_Z+0.45], 0.48, s-(t+1.58), {n:1,f:0.35}),
     ...TX('...', [0.4,2.14,-7.6], 0.36, '#ffffff', s-(t+0.7), 0.75),
   ],LOK,{geprek:[siklus(s,[t+1.6]).k,0,0],shake:kick(s,t+1.62,0.008,0.3),keys:[
@@ -209,7 +209,7 @@ const N = {
         [t+0.72,{expr:'bingung',tL:[348,566,1,152,648],tR:[350,590,1,52,664],look:-0.85,facing:-0.6,nd:8,headTilt:6,ikut:0.5},0.24],
         [t+1.44,{expr:'pasrah',tL:[398,712,0,98,640],tR:[604,712,0,98,640],look:-0.7,facing:-0.5,nd:16,headTilt:9,ikut:0.5},0.36]]),DIMAS_P),
       ...TX('HARI-' + hari, [0.08,2.14,-8.0], 0.28, '#ffffff', s-(t+(hari-1)*0.72+0.04), 0.62),
-      ...TX('GEPREK!', [-0.36,1.48,ST_Z+0.4], 0.32, '#ffd23a', s-(t+1.89), 0.55),
+      ...TX('GEPREK!', [-0.85,1.3,ST_Z+0.4], 0.26, '#ffd23a', s-(t+1.89), 0.55),
     ],LOK,{geprek:[siklusHari(s,t).k,0,0],shake:kick(s,t+1.89,0.008,0.3),keys:[
       [t,[-0.66,1.45,-4.8],[0.14,0.98,ST_Z+0.4],46,-1],[t+0.3,[0.82,1.45,-4.25],[0.08,1.0,ST_Z+0.4],46,2,'snap'],
       [t+0.78,[0.86,1.47,-4.35],[0.08,1.0,ST_Z+0.4],46,-2,'snap'],[t+1.5,[0.9,1.49,-4.45],[0.08,1.0,ST_Z+0.4],46,1,'snap'],
@@ -221,8 +221,8 @@ const N = {
     rig(s,DIMAS,pz(s,[
       [t,{expr:'pasrah',tL:[398,712,0,98,640],tR:[604,712,0,98,640],look:-0.7,facing:-0.5,nd:14,ikut:0.5}],
       [t+1.9,{expr:'bingung',tL:[386,690,1,112,632],tR:[622,690,1,124,632],look:-0.8,facing:-0.55,nd:8,headTilt:kepala(s,t+1.94),ikut:0.5},0.34]]),DIMAS_P),
-    ...TX('GEPREK!', [0.42,1.52,ST_Z+0.4], 0.33, '#ffd23a', s-(t+0.78), 0.66),
-    ...TX('GEPREK!', [-0.36,1.46,ST_Z+0.4], 0.32, '#ff6a4a', s-(t+1.88), 0.66),
+    ...TX('GEPREK!', [0.88,1.3,ST_Z+0.4], 0.26, '#ffd23a', s-(t+0.78), 0.66),
+    ...TX('GEPREK!', [-0.85,1.3,ST_Z+0.4], 0.26, '#ff6a4a', s-(t+1.88), 0.66),
   ],LOK,{geprek:[siklus(s,ts).k,0,0],shake:kick(s,t+1.88,0.01,0.35),keys:[
     [t,[0.92,1.5,-4.5],[0.08,1.0,ST_Z+0.4],46,1],[t+0.32,[-1.16,1.44,-4.25],[0.14,0.82,ST_Z+0.3],46,-2,'snap'],
     [t+3.0,[-1.22,1.48,-4.45],[0.14,0.84,ST_Z+0.3],46,-1,'lin']]}); },
@@ -235,37 +235,37 @@ const N = {
       [t+2.5,{expr:'kepo',tL:[398,712,0,98,640],tR:[604,640,1,140,600],look:-0.9,facing:-0.65,nd:2,headTilt:kepala(s,t+2.54),ikut:0.55},0.28]]),DIMAS_P),
     ...antre(s,t+0.1),
   ],LEBAR,{geprek:[siklus(s,ts).k,0,0],ap:0.0007,keys:[
-    [t,[-1.18,1.36,-4.5],[0.14,0.88,ST_Z+0.3],46,-1],[t+0.42,[0.75,1.92,-1.85],[0.75,1.0,ST_Z],58,1,'snap'],
-    [t+3.33,[0.75,1.96,-1.72],[0.75,1.0,ST_Z],58,0,'lin']]}); },
+    [t,[-1.18,1.36,-4.5],[0.14,0.88,ST_Z+0.3],46,-1],[t+0.42,[0.75,2.05,-2.35],[0.75,1.12,ST_Z],54,1,'snap'],
+    [t+3.33,[0.75,2.08,-2.5],[0.75,1.12,ST_Z],54,0,'lin']]}); },
 
   // S10 25,80-27,93 "Mas, bantu Ibu." Bu Sari menunjuk stasiun kosong di tengah.
   S10:(f,l,s)=>{ const t=a('S10'); return adegan(s,[0.1,1.12,ST_Z+0.25],[
     rig(s,SARI,denganSiklus(pz(s,[
-      [t,{expr:'ramah',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:0.75,facing:0.55,nd:2,ikut:0.45}],
-      [t+0.28,{expr:'talk',open:0.42,duduk:1,py:58,tL:[366,708,1,126,650],tR:[668,572,1,168,652],fL:[-108,-6],fR:[110,0],look:0.85,facing:0.62,nd:0,headTilt:-4,ikut:0.45},0.26],
-      [t+1.35,{expr:'ramah',duduk:1,py:60,tL:[366,708,1,126,650],tR:[660,596,1,164,668],fL:[-108,-6],fR:[110,0],look:0.8,facing:0.58,nd:4,ikut:0.45},0.42]]),siklus(s,[t+1.65])),dudukP(1)),
+      [t,{expr:'ramah',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:0.75,facing:0.55,nd:2,ikut:0.45}],
+      [t+0.28,{expr:'talk',open:0.42,duduk:1,py:58,tL:[366,708,1,126,650],tR:[668,572,1,168,652],fL:[-158,20],fR:[176,-16],look:0.85,facing:0.62,nd:0,headTilt:-4,ikut:0.45},0.26],
+      [t+1.35,{expr:'ramah',duduk:1,py:60,tL:[366,708,1,126,650],tR:[660,596,1,164,668],fL:[-158,20],fR:[176,-16],look:0.8,facing:0.58,nd:4,ikut:0.45},0.42]]),siklus(s,[t+1.65])),dudukP(1)),
     rig(s,DIMAS,pz(s,[
       [t,{expr:'kepo',tL:[398,712,0,98,640],tR:[604,712,0,98,640],look:-0.85,facing:-0.6,nd:2,ikut:0.55}],
       [t+0.5,{expr:'panikDimas',tL:[356,612,1,140,574],tR:[650,612,1,156,574],look:0.55,facing:0.4,nd:10,headTilt:kepala(s,t+0.54),ikut:0.55},0.28],
       [t+1.5,{expr:'bingung',tL:[386,690,1,112,632],tR:[622,690,1,124,632],look:0.7,facing:0.5,nd:14,ikut:0.55},0.42]]),DIMAS_P),
     ...balon('MAS, BANTU IBU.', [0.06,2.16,ST_Z+0.5], 0.46, s-(t+0.32), {n:1+Math.floor(Math.max(0,s-(t+0.32))/0.26),f:0.3}),
   ],LOK,{geprek:[siklus(s,[t+1.65]).k,0,0],keys:[
-    [t,[0.75,1.96,-1.72],[0.75,1.0,ST_Z],58,0],[t+0.34,[-0.5,1.45,-4.6],[0.15,1.0,ST_Z+0.4],46,-2,'snap'],
+    [t,[0.75,2.08,-2.5],[0.75,1.12,ST_Z],54,0],[t+0.34,[-0.5,1.45,-4.6],[0.15,1.0,ST_Z+0.4],46,-2,'snap'],
     [t+2.13,[-0.56,1.5,-4.8],[0.15,1.0,ST_Z+0.4],46,-1,'lin']]}); },
 
   // S11 27,93-31,60 "Aku duduk. Sekali. Ayamnya langsung geprek."
   // Rig berdiri -> ragu -> duduk sekali di stasiun tengah, ayam langsung memipih.
   S11:(f,l,s)=>{ const t=a('S11'), dudukT=t+2.05, u=E(s,t+1.55,dudukT);
-    const px=lerp(DIMAS_P[0],ST_X[1],u), pz2=lerp(DIMAS_P[2],ST_Z+0.1,u), ts=[dudukT+0.12];
+    const px=lerp(DIMAS_P[0],ST_X[1],u), pz2=lerp(DIMAS_P[2],ST_Z+0.44,u), ts=[dudukT+0.12];
     return adegan(s,[0.62,1.05,ST_Z+0.25],[
       sariDuduk(s,[t+2.9],'ramah',0.8,0.6),
       rig(s,DIMAS,pz(s,[
         [t,{expr:'bingung',duduk:0,py:0,tL:[386,690,1,112,632],tR:[622,690,1,124,632],look:0.65,facing:0.45,nd:14,ikut:0.5}],
         [t+1.05,{expr:'panikDimas',duduk:0,py:6,tL:[340,600,1,156,566],tR:[662,600,1,166,566],look:0.5,facing:0.35,nd:18,ikut:0.5},0.34],
-        [dudukT,{expr:'melongo',duduk:1,py:44,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:0,facing:0,nd:12,ikut:0.6},0.42],
-        [t+3.05,{expr:'nyengir',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:0,facing:0,nd:2,headTilt:kepala(s,t+3.1),ikut:0.75},0.42]]),[q(px,3),0.12,q(pz2,3)]),
+        [dudukT,{expr:'melongo',duduk:1,py:44,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:0,facing:0,nd:12,ikut:0.6},0.42],
+        [t+3.05,{expr:'nyengir',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:0,facing:0,nd:2,headTilt:kepala(s,t+3.1),ikut:0.75},0.42]]),[q(px,3),0.12,q(pz2,3)]),
       ...antre(s,t-1.2,s>dudukT+0.28?'tepuk':'antre',WARGA_DEKAT),
-      ...TX('GEPREK!', [0.72,1.76,ST_Z+0.4], 0.34, '#ffd23a', s-(dudukT+0.14), 0.85),
+      ...TX('GEPREK!', [1.55,1.38,ST_Z+0.4], 0.27, '#ffd23a', s-(dudukT+0.14), 0.85),
     ],LEBAR,{geprek:[siklus(s,[t+2.9]).k,siklus(s,[dudukT+0.12]).k,0],shake:kick(s,dudukT+0.14,0.014,0.4),keys:[
       [t,[-0.56,1.5,-4.8],[0.15,1.0,ST_Z+0.4],46,-1],[t+0.4,[0.1,1.5,-4.4],[0.55,0.98,ST_Z+0.35],47,1,'snap'],
       [dudukT+0.16,[0.18,1.46,-4.45],[0.55,0.95,ST_Z+0.35],47,-2,'snap'],[t+3.67,[0.22,1.5,-4.65],[0.55,0.96,ST_Z+0.35],47,-1,'lin']]}); },
@@ -275,9 +275,9 @@ const N = {
     return adegan(s,[1.0,1.02,ST_Z+0.35],[
       sariDuduk(s,[t+1.9],'ramah',0.85,0.65),
       rig(s,DIMAS,denganSiklus(pz(s,[
-        [t,{expr:'nyengir',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:0.3,facing:0.22,nd:4,ikut:0.45}],
-        [t+0.85,{expr:'melongo',duduk:1,py:62,tL:[348,700,1,140,660],tR:[652,700,1,140,660],fL:[-108,-6],fR:[110,0],look:0.9,facing:0.66,nd:-2,headTilt:kepala(s,t+0.9),ikut:0.45},0.24],
-        [t+1.9,{expr:'nyengir',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:0.85,facing:0.62,nd:2,ikut:0.45},0.4]]),siklus(s,[t+1.9],{awalDuduk:1,naikAwal:[t+0.55,t+1.0]})),dudukP(2)),
+        [t,{expr:'nyengir',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:0.3,facing:0.22,nd:4,ikut:0.45}],
+        [t+0.85,{expr:'melongo',duduk:1,py:62,tL:[348,700,1,140,660],tR:[652,700,1,140,660],fL:[-158,20],fR:[176,-16],look:0.9,facing:0.66,nd:-2,headTilt:kepala(s,t+0.9),ikut:0.45},0.24],
+        [t+1.9,{expr:'nyengir',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:0.85,facing:0.62,nd:2,ikut:0.45},0.4]]),siklus(s,[t+1.9],{awalDuduk:1,naikAwal:[t+0.55,t+1.0]})),dudukP(2)),
       rig(s,LARAS,pz(s,[
         [t,{expr:'ramah',tL:[398,712,0,98,640],tR:[604,712,0,98,640],look:-0.55,facing:-0.4,jln:q(s*7.5),ljk:1,lat:-0.75,ikut:0.4}],
         [t+1.55,{expr:'bingung',tL:[386,690,1,112,632],tR:[622,690,1,124,632],look:-0.85,facing:-0.6,nd:8,headTilt:kepala(s,t+1.6),ikut:0.4},0.32]]),[q(x,3),0.12,LARAS_P[2]]),
@@ -289,14 +289,14 @@ const N = {
   S13:(f,l,s)=>{ const t=a('S13'); return adegan(s,[1.0,1.02,ST_Z+0.35],[
     sariDuduk(s,[t+1.9],'datar',0.85,0.62),
     rig(s,DIMAS,denganSiklus(pz(s,[
-      [t,{expr:'nyengir',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:0.85,facing:0.62,nd:2,ikut:0.45}],
-      [t+0.9,{expr:'panikDimas',duduk:1,py:60,tL:[348,700,1,140,660],tR:[652,700,1,140,660],fL:[-108,-6],fR:[110,0],look:0.9,facing:0.66,nd:6,headTilt:kepala(s,t+0.95),ikut:0.45},0.28],
-      [t+2.2,{expr:'datar',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:0.88,facing:0.65,nd:5,ikut:0.45},0.4]]),siklus(s,[t+1.9])),dudukP(2)),
+      [t,{expr:'nyengir',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:0.85,facing:0.62,nd:2,ikut:0.45}],
+      [t+0.9,{expr:'panikDimas',duduk:1,py:60,tL:[348,700,1,140,660],tR:[652,700,1,140,660],fL:[-158,20],fR:[176,-16],look:0.9,facing:0.66,nd:6,headTilt:kepala(s,t+0.95),ikut:0.45},0.28],
+      [t+2.2,{expr:'datar',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:0.88,facing:0.65,nd:5,ikut:0.45},0.4]]),siklus(s,[t+1.9])),dudukP(2)),
     rig(s,LARAS,pz(s,[
       [t,{expr:'bingung',tL:[386,690,1,112,632],tR:[622,690,1,124,632],look:-0.85,facing:-0.6,nd:8,ikut:0.45}],
       [t+0.85,{expr:'talk',open:0.4,tL:[350,586,1,52,662],tR:[622,690,1,124,632],look:-0.92,facing:-0.68,nd:4,ikut:0.45},0.3],
       [t+2.15,{expr:'kepo',open:0,tL:[356,640,1,140,600],tR:[650,640,1,156,600],look:-0.9,facing:-0.65,nd:6,headTilt:kepala(s,t+2.2),ikut:0.45},0.36]]),LARAS_P),
-    ...balon('KAMU GEPREK AYAM\nPAKAI APA?', [1.42,2.2,-8.0], 0.42, s-(t+0.9), {n:1+Math.floor(Math.max(0,s-(t+0.9))/0.24),f:-0.45}),
+    ...balon('KAMU GEPREK AYAM\nPAKAI APA?', [1.42,2.2,-8.0], 0.52, s-(t+0.9), {n:1+Math.floor(Math.max(0,s-(t+0.9))/0.24),f:-0.45}),
   ] ,{...LOK,papanMenu:undefined,motorA:undefined},{geprek:[siklus(s,[t+1.9]).k,siklus(s,[t+1.9]).k,0],keys:[
     [t,[0.82,1.66,-2.55],[0.98,1.0,ST_Z+0.35],54,1],[t+0.34,[0.86,1.62,-2.7],[0.98,1.01,ST_Z+0.35],53,-2,'snap'],
     [t+3.0,[0.88,1.66,-2.9],[0.98,1.01,ST_Z+0.35],53,-1,'lin']]}); },
@@ -305,9 +305,9 @@ const N = {
   S14:(f,l,s)=>{ const t=a('S14'); return adegan(s,[1.0,1.02,ST_Z+0.35],[
     sariDuduk(s,[t+2.3],'datar',0.85,0.62),
     rig(s,DIMAS,denganSiklus(pz(s,[
-      [t,{expr:'bingung',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:0.85,facing:0.62,nd:5,ikut:0.5}],
-      [t+1.35,{expr:'datar',open:0.32,duduk:1,py:62,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:0.88,facing:0.65,nd:0,headTilt:-3,ikut:0.5},0.24],
-      [t+2.05,{expr:'datar',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:0.85,facing:0.62,nd:6,ikut:0.5},0.4]]),siklus(s,[t+2.45],{awalDuduk:1,naikAwal:[t+1.75,t+2.15]})),dudukP(2)),
+      [t,{expr:'bingung',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:0.85,facing:0.62,nd:5,ikut:0.5}],
+      [t+1.35,{expr:'datar',open:0.32,duduk:1,py:62,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:0.88,facing:0.65,nd:0,headTilt:-3,ikut:0.5},0.24],
+      [t+2.05,{expr:'datar',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:0.85,facing:0.62,nd:6,ikut:0.5},0.4]]),siklus(s,[t+2.45],{awalDuduk:1,naikAwal:[t+1.75,t+2.15]})),dudukP(2)),
     rig(s,LARAS,pz(s,[
       [t,{expr:'kepo',tL:[386,690,1,112,632],tR:[622,690,1,124,632],look:-0.9,facing:-0.65,nd:6,ikut:0.5}],
       [t+1.42,{expr:'melongo',tL:[340,600,1,156,566],tR:[662,600,1,166,566],look:-0.92,facing:-0.68,nd:-2,headTilt:kepala(s,t+1.46),ikut:0.5},0.22],
@@ -320,20 +320,20 @@ const N = {
 
   // S15 40,00-43,60 "Laras diam. Lalu ikut duduk." Diam, ambil posisi, duduk di stasiun kanan.
   S15:(f,l,s)=>{ const t=a('S15'), dudukT=t+2.85, u=E(s,t+2.15,dudukT);
-    const px=lerp(LARAS_P[0],ST_X[2],u), pz2=lerp(LARAS_P[2],ST_Z+0.1,u);
+    const px=lerp(LARAS_P[0],ST_X[2],u), pz2=lerp(LARAS_P[2],ST_Z+0.44,u);
     return adegan(s,[1.02,1.0,ST_Z+0.35],[
       sariDuduk(s,[dudukT+0.12],'ramah',0.85,0.62),
       rig(s,DIMAS,denganSiklus(pz(s,[
-        [t,{expr:'datar',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:0.85,facing:0.62,nd:5,ikut:0.5}],
-        [t+1.6,{expr:'kepo',duduk:1,py:58,tL:[348,720,1,136,676],tR:[652,720,1,136,676],fL:[-108,-6],fR:[110,0],look:0.9,facing:0.66,nd:8,ikut:0.5},0.36],
-        [dudukT+0.15,{expr:'nyengir',duduk:1,py:62,tL:[344,660,1,152,620],tR:[656,660,1,152,620],fL:[-108,-6],fR:[110,0],look:0.85,facing:0.62,nd:0,headTilt:kepala(s,dudukT+0.2),ikut:0.5},0.26],
-        [t+3.35,{expr:'nyengir',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:0.8,facing:0.6,nd:3,ikut:0.5},0.4]]),siklus(s,[dudukT+0.12],{awalDuduk:1,naikAwal:[t+0.7,t+1.15]})),dudukP(2)),
-      rig(s,LARAS,pz(s,[
+        [t,{expr:'datar',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:0.85,facing:0.62,nd:5,ikut:0.5}],
+        [t+1.6,{expr:'kepo',duduk:1,py:58,tL:[348,720,1,136,676],tR:[652,720,1,136,676],fL:[-158,20],fR:[176,-16],look:0.9,facing:0.66,nd:8,ikut:0.5},0.36],
+        [dudukT+0.15,{expr:'nyengir',duduk:1,py:62,tL:[344,660,1,152,620],tR:[656,660,1,152,620],fL:[-158,20],fR:[176,-16],look:0.85,facing:0.62,nd:0,headTilt:kepala(s,dudukT+0.2),ikut:0.5},0.26],
+        [t+3.35,{expr:'nyengir',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:0.8,facing:0.6,nd:3,ikut:0.5},0.4]]),siklus(s,[dudukT+0.12],{awalDuduk:1,naikAwal:[t+0.7,t+1.15]})),dudukP(2)),
+      rig(s,LARAS,{...pz(s,[
         [t,{expr:'bingung',duduk:0,py:0,tL:[386,690,1,112,632],tR:[622,690,1,124,632],look:-0.85,facing:-0.6,nd:12,ikut:0.45}],
-        [t+1.55,{expr:'fokus',duduk:0,py:5,tL:[356,612,1,140,574],tR:[650,612,1,156,574],look:0.35,facing:0.25,nd:16,ikut:0.45},0.36],
-        [dudukT,{expr:'melongo',duduk:1,py:44,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:-0.4,facing:-0.3,nd:12,ikut:0.55},0.42],
-        [t+3.35,{expr:'nyengir',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:-0.55,facing:-0.4,nd:2,headTilt:kepala(s,t+3.4),ikut:0.65},0.4]]),[q(px,3),0.12,q(pz2,3)]),
-      ...TX('GEPREK!', [2.02,1.56,ST_Z+0.4], 0.38, '#ffd23a', s-(dudukT+0.14), 0.8),
+        [t+1.55,{expr:'kepo',duduk:0,py:5,tL:[356,612,1,140,574],tR:[650,612,1,156,574],look:0.35,facing:0.25,nd:16,ikut:0.45},0.36],
+        [dudukT,{expr:'melongo',duduk:1,py:44,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:-0.4,facing:-0.3,nd:12,ikut:0.55},0.42],
+        [t+3.35,{expr:'nyengir',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:-0.55,facing:-0.4,nd:2,headTilt:kepala(s,t+3.4),ikut:0.65},0.4]]),...(u>0.02&&u<0.72?{jln:q(s*7.5,2),lat:-0.55}:{})},[q(px,3),0.12,q(pz2,3)]),
+      ...TX('GEPREK!', [1.9,1.38,ST_Z+0.4], 0.29, '#ffd23a', s-(dudukT+0.14), 0.8),
     ] ,{...LOK,papanMenu:undefined,motorA:undefined},{geprek:[siklus(s,[dudukT+0.12]).k,siklus(s,[dudukT+0.12],{awalDuduk:1,naikAwal:[t+0.7,t+1.15]}).k,siklus(s,[dudukT+0.12]).k],shake:kick(s,dudukT+0.14,0.012,0.4),keys:[
       [t,[0.82,1.61,-3.5],[0.97,1.0,ST_Z+0.35],52,1],[t+0.4,[0.88,1.62,-2.85],[0.98,1.0,ST_Z+0.35],53,-1,'snap'],
       [t+3.6,[0.92,1.66,-3.05],[0.98,1.0,ST_Z+0.35],53,-1,'lin']]}); },
@@ -349,21 +349,21 @@ const N = {
       ...TX('GEPREK!', [0.75,2.32,ST_Z+0.4], 0.42, '#ff6a4a', s-(t+2.58), 0.95),
     ],LEBAR,{geprek:[siklus(s,ts).k,siklus(s,ts).k,siklus(s,ts).k],malam:0.45,light:cahayaSore(0.55),ap:0.0007,
       shake:kick(s,t+2.58,0.012,0.4),keys:[
-      [t,[0.92,1.66,-3.05],[0.98,1.0,ST_Z+0.35],53,-1],[t+0.45,[0.75,1.92,-1.85],[0.75,1.0,ST_Z],58,1,'snap'],
-      [t+3.87,[0.75,1.96,-1.72],[0.75,1.0,ST_Z],58,0,'lin']]}); },
+      [t,[0.92,1.66,-3.05],[0.98,1.0,ST_Z+0.35],53,-1],[t+0.45,[0.75,2.05,-2.35],[0.75,1.12,ST_Z],54,1,'snap'],
+      [t+3.87,[0.75,2.08,-2.5],[0.75,1.12,ST_Z],54,0,'lin']]}); },
 
   // S17 47,47-51,13 "Di gangmu, ayam geprek digeprek pakai apa?" Dimas tatap kamera, eye tracking.
   S17:(f,l,s)=>{ const t=a('S17'), ts=[t+1.75];
     return adegan(s,[0.75,1.18,ST_Z+0.28],[
       rig(s,SARI,poseSiklus('ramah',0.35,0.24,siklus(s,ts),{nd:2,ikut:0.7},s),dudukP(1)),
       rig(s,DIMAS,denganSiklus(pz(s,[
-        [t,{expr:'nyengir',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-108,-6],fR:[110,0],look:0,facing:0,nd:0,ikut:1}],
-        [t+0.35,{expr:'talk',open:0.42,duduk:1,py:60,tL:[350,586,1,52,662],tR:[664,584,1,120,662],fL:[-108,-6],fR:[110,0],look:0,facing:0,nd:-2,headTilt:-4,ikut:1},0.3],
-        [t+2.55,{expr:'nyengir',duduk:1,py:60,tL:[344,632,1,156,700],tR:[658,632,1,156,700],fL:[-108,-6],fR:[110,0],look:0,facing:0,nd:0,headTilt:3,ikut:1},0.45]]),siklus(s,ts)),dudukP(2)),
+        [t,{expr:'nyengir',duduk:1,py:60,tL:[362,812,1,122,738],tR:[638,812,1,122,738],fL:[-158,20],fR:[176,-16],look:0,facing:0,nd:0,ikut:1}],
+        [t+0.35,{expr:'talk',open:0.42,duduk:1,py:60,tL:[340,660,1,140,700],tR:[660,660,1,140,700],fL:[-158,20],fR:[176,-16],look:0,facing:0,nd:-2,headTilt:-4,ikut:1},0.3],
+        [t+2.55,{expr:'nyengir',duduk:1,py:60,tL:[344,632,1,156,700],tR:[658,632,1,156,700],fL:[-158,20],fR:[176,-16],look:0,facing:0,nd:0,headTilt:3,ikut:1},0.45]]),siklus(s,ts)),dudukP(2)),
       rig(s,LARAS,poseSiklus('ramah',-0.35,-0.24,siklus(s,ts),{nd:2,ikut:0.7},s),dudukP(3)),
       ...antre(s,t-0.6,'tepuk',WARGA_DEKAT),
     ],LEBAR,{geprek:[siklus(s,ts).k,siklus(s,ts).k,siklus(s,ts).k],malam:1.0,light:cahayaSore(1.55),keys:[
-      [t,[0.75,1.96,-1.72],[0.75,1.0,ST_Z],58,0],[t+0.4,[0.42,1.55,-3.65],[0.74,1.04,ST_Z+0.35],50,2,'snap'],
+      [t,[0.75,2.08,-2.5],[0.75,1.12,ST_Z],54,0],[t+0.4,[0.42,1.55,-3.65],[0.74,1.04,ST_Z+0.35],50,2,'snap'],
       [t+3.67,[0.38,1.6,-3.85],[0.74,1.04,ST_Z+0.35],50,1,'lin']]}); },
 
   // S18 51,13-53,83 Penutup: bertiga serempak sekali lagi, semua tepuk, motor + warung terlihat.
@@ -376,8 +376,8 @@ const N = {
       ...TX('GEPREK!', [0.75,2.34,ST_Z+0.4], 0.46, '#ffd23a', s-(t+0.88), 1.35),
     ],LEBAR,{geprek:[siklus(s,ts).k,siklus(s,ts).k,siklus(s,ts).k],malam:0.6,light:cahayaSore(0.65),ap:0.0007,
       shake:kick(s,t+0.88,0.012,0.4),keys:[
-      [t,[0.38,1.6,-3.85],[0.74,1.04,ST_Z+0.35],50,1],[t+0.45,[0.75,1.92,-1.85],[0.75,1.0,ST_Z],58,-1,'snap'],
-      [t+2.7,[0.75,1.97,-1.7],[0.75,1.0,ST_Z],58,0,'lin']]}); },
+      [t,[0.38,1.6,-3.85],[0.74,1.04,ST_Z+0.35],50,1],[t+0.45,[0.75,2.05,-2.35],[0.75,1.12,ST_Z],54,-1,'snap'],
+      [t+2.7,[0.75,2.08,-2.5],[0.75,1.12,ST_Z],54,0,'lin']]}); },
 };
 
 const LAIN = {
