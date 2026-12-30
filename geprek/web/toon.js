@@ -3670,15 +3670,15 @@ HOOK.celanaDimas = (p, x, o) => {
     const u = campur(u0, x + ((s < 0 ? o.fL : o.fR) ? (s < 0 ? o.fL[0] : o.fR[0]) : s * 148), Math.max(duduk, adaF)), v = campur(v0, lantai + ((s < 0 ? o.fL : o.fR) ? (s < 0 ? o.fL[1] : o.fR[1]) : 0), b);
     const jlnPh = (o.jln ?? o.step), angkat = jlnPh === undefined ? 0 : Math.max(0, Math.sin(jlnPh + (s > 0 ? Math.PI : 0)));
     const lutut = jlnPh !== undefined && duduk < 0.5 ? [(x + s * 44 + u0) / 2 + (o.lat || 0) * 62 * angkat, 852 - 58 * angkat]
-      : [campur(x + s * 52, x + (s < 0 ? -116 : 132), b), campur(852, s < 0 ? 798 : 774, b)];
+      : [campur(x + s * 52, x + (s < 0 ? -98 : 124), b), campur(852, s < 0 ? 812 : 762, b)];
     // betis kulit dari lutut ke punggung kaki di sandal
-    p.poly([[lutut[0] - 29, lutut[1]], [lutut[0] + 29, lutut[1]], [u + 25, v - 48], [u - 25, v - 48]], o.skin || "#d99a6c", 9);
-    p.ell(lutut[0], lutut[1] + 4, 27, 20, o.skin || "#d99a6c", 8); // tempurung lutut terbaca
+    p.poly([[lutut[0] - 17, lutut[1]], [lutut[0] + 17, lutut[1]], [u + 16, v - 48], [u - 16, v - 48]], o.skin || "#d99a6c", 9);
+    p.ell(lutut[0], lutut[1] + 4, 20, 15, o.skin || "#d99a6c", 8); // tempurung lutut terbaca
     sandalDimas(p, u, v, s, o);
   }
   for (const s of [-1, 1]) {
-    const adaF = (s < 0 ? o.fL : o.fR) ? 1 : 0, b = Math.max(duduk, adaF * 0.78), kx = campur(x + s * 90, x + (s < 0 ? -114 : 130), b), ky = campur(852, s < 0 ? 782 : 748, b);
-    p.poly([[x, 716], [x + s * 94, 716], [kx, ky], [campur(x + s * 8, x + s * 44, b), ky]], "#8a5a34", 10);
+    const adaF = (s < 0 ? o.fL : o.fR) ? 1 : 0, b = Math.max(duduk, adaF * 0.78), kx = campur(x + s * 90, x + (s < 0 ? -96 : 122), b), ky = campur(852, s < 0 ? 796 : 746, b);
+    p.poly([[x, 716], [x + s * 80, 716], [kx, ky], [campur(x + s * 8, x + s * 44, b), ky]], "#8a5a34", 10);
     p.stroke([[kx - s * 8, ky - 18], [campur(x + s * 14, x + s * 52, b), ky - 18]], 7, "#f0d0a8");
     p.stroke([[x + s * 62, 742], [x + s * 62, 792]], 5, "#6e4526"); // saku
   }
@@ -3697,11 +3697,11 @@ HOOK.celanaLaras = (p, x, o) => {
     const u = jalan && duduk < 0.5 ? u0 : campur(u0, x + ((s < 0 ? o.fL : o.fR) ? (s < 0 ? o.fL[0] : o.fR[0]) : s * 144), Math.max(duduk, adaF)), v = campur(978 - up, lantai + ((s < 0 ? o.fL : o.fR) ? (s < 0 ? o.fL[1] : o.fR[1]) : 0), b); // jalan: kaki melangkah, fL/fR duduk tidak mengunci telapak
     // jalan: lutut menekuk ke arah jalan saat kaki terangkat; duduk/siap: lutut melebar keluar, betis miring ke telapak
     const lutut = jalan && duduk < 0.5 ? [(x + s * 62 + u0) / 2 + lat * 110 * angkat, 838 - 96 * angkat]
-      : [campur(x + s * 50, x + (s < 0 ? -116 : 132), b), campur(848, s < 0 ? 796 : 772, b)];
+      : [campur(x + s * 50, x + (s < 0 ? -98 : 124), b), campur(848, s < 0 ? 810 : 760, b)];
     // tungkai jeans pinggul -> lutut -> pergelangan
-    p.poly([[x + s * 22, 720], [x + s * 78, 720], [lutut[0] + 30, lutut[1]], [lutut[0] - 30, lutut[1]]], jeans, 10);
-    p.poly([[lutut[0] - 30, lutut[1] - 6], [lutut[0] + 30, lutut[1] - 6], [u + 26, v - 52], [u - 26, v - 52]], jeans, 10);
-    p.ell(lutut[0], lutut[1] + 2, 29, 21, jeans, 8); // lutut jeans terbaca, bukan papan lurus
+    p.poly([[x + s * 22, 720], [x + s * 78, 720], [lutut[0] + 19, lutut[1]], [lutut[0] - 19, lutut[1]]], jeans, 10);
+    p.poly([[lutut[0] - 18, lutut[1] - 6], [lutut[0] + 18, lutut[1] - 6], [u + 17, v - 52], [u - 17, v - 52]], jeans, 10);
+    p.ell(lutut[0], lutut[1] + 2, 21, 16, jeans, 8); // lutut jeans terbaca, bukan papan lurus
     p.stroke([[lutut[0] - 26, lutut[1] + 8], [lutut[0] + 26, lutut[1] + 8]], 6, jeansGelap);
     p.stroke([[x + s * 56, 742], [lutut[0] - s * 6, lutut[1] - 16]], 5, "#5a7ab0"); // lipatan paha
     p.poly(rrect(u - 30, v - 66, u + 30, v - 44, 7), jeansGelap, 7); // lipatan bawah
@@ -3722,9 +3722,9 @@ HOOK.dudukRok = (p, x, o) => {
   for (const s of [-1, 1]) {
     const adaF = (s < 0 ? o.fL : o.fR) ? 1 : 0, b = Math.max(duduk, adaF * 0.78);
     const u = campur(x + s * 48, x + ((s < 0 ? o.fL : o.fR) ? (s < 0 ? o.fL[0] : o.fR[0]) : s * 146), Math.max(duduk, adaF)), v = campur(978, lantai + ((s < 0 ? o.fL : o.fR) ? (s < 0 ? o.fL[1] : o.fR[1]) : 0), b);
-    const lutut = [campur(x + s * 50, x + (s < 0 ? -116 : 132), b), campur(852, s < 0 ? 798 : 776, b)];
-    p.poly([[lutut[0] - 28, lutut[1] - 8], [lutut[0] + 28, lutut[1] - 8], [u + 24, v - 46], [u - 24, v - 46]], o.skin || "#e2a878", 9);
-    p.ell(lutut[0], lutut[1] + 2, 26, 19, o.skin || "#e2a878", 8);
+    const lutut = [campur(x + s * 50, x + (s < 0 ? -98 : 124), b), campur(852, s < 0 ? 812 : 764, b)];
+    p.poly([[lutut[0] - 16, lutut[1] - 8], [lutut[0] + 16, lutut[1] - 8], [u + 15, v - 46], [u - 15, v - 46]], o.skin || "#e2a878", 9);
+    p.ell(lutut[0], lutut[1] + 2, 19, 14, o.skin || "#e2a878", 8);
     p.poly(rrect(u - 46, v - 16, u + 46, v + 4, 8), "#fff6e6", 9);
     p.poly([...curve([u - 36, v - 16], [u - 34, v - 48], [u - 12, v - 60], 7), ...curve([u + 12, v - 60], [u + 34, v - 48], [u + 36, v - 16], 7)], o.skin || "#e2a878", 9);
     p.stroke(curve([u - 34, v - 22], [u, v - 44], [u + 34, v - 22], 8), 13, o.shoe || "#7a4a2c");
@@ -3741,10 +3741,10 @@ HOOK.dudukCelana = (p, x, o) => {
   for (const s of [-1, 1]) {
     const adaF = (s < 0 ? o.fL : o.fR) ? 1 : 0, b = Math.max(duduk, adaF * 0.78);
     const u = campur(x + s * 46, x + ((s < 0 ? o.fL : o.fR) ? (s < 0 ? o.fL[0] : o.fR[0]) : s * 144), Math.max(duduk, adaF)), v = campur(978, lantai + ((s < 0 ? o.fL : o.fR) ? (s < 0 ? o.fL[1] : o.fR[1]) : 0), b);
-    const lutut = [campur(x + s * 50, x + (s < 0 ? -116 : 132), b), campur(850, s < 0 ? 796 : 774, b)];
-    p.poly([[x + s * 16, 718], [x + s * 92, 718], [lutut[0] + 34, lutut[1]], [lutut[0] - 34, lutut[1]]], o.pant, 10);
-    p.poly([[lutut[0] - 30, lutut[1] - 6], [lutut[0] + 30, lutut[1] - 6], [u + 26, v - 52], [u - 26, v - 52]], o.pant, 10);
-    p.ell(lutut[0], lutut[1] + 2, 29, 21, o.pant, 8);
+    const lutut = [campur(x + s * 50, x + (s < 0 ? -98 : 124), b), campur(850, s < 0 ? 810 : 762, b)];
+    p.poly([[x + s * 16, 718], [x + s * 92, 718], [lutut[0] + 20, lutut[1]], [lutut[0] - 20, lutut[1]]], o.pant, 10);
+    p.poly([[lutut[0] - 18, lutut[1] - 6], [lutut[0] + 18, lutut[1] - 6], [u + 17, v - 52], [u - 17, v - 52]], o.pant, 10);
+    p.ell(lutut[0], lutut[1] + 2, 21, 16, o.pant, 8);
     p.poly(rrect(u - 30, v - 66, u + 30, v - 44, 7), mul(o.pant, [0.74, 0.7, 0.8]), 7);
     p.poly([...curve([u - 40, v - 8], [u - 42, v - 44], [u - 16, v - 56], 7), ...curve([u + 16, v - 56], [u + 42, v - 44], [u + 44, v - 8], 7)], c, 10);
     p.poly(rrect(u - 46, v - 16, u + 48, v + 4, 8), sol, 9);
